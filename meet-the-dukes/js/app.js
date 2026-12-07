@@ -622,7 +622,6 @@
 
           <div class="section-head"><h2>Get in touch</h2></div>
           ${contactHtml(o)}
-          ${o.social?.url ? `<p><a class="textlink" href="${esc(o.social.url)}" target="_blank" rel="noopener">${esc(o.social.label || "Social media")} ↗</a></p>` : ""}
         </div>
 
         <div>
@@ -679,19 +678,51 @@
   }
 
   // "Get in touch": the main contact, other student contacts, faculty advisor, and an office to ask when there's no email.
+  const ICON = {
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    insta: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill"/></svg>',
+    link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+    info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  };
+  const avatar = (name, cls = "") => `<span class="avatar ${cls}" aria-hidden="true">${esc(String(name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(""))}</span>`;
+  const linkKind = (url) => (/instagram\.com/.test(url) ? ["insta", "Instagram"] : /linktr\.ee/.test(url) ? ["link", "Links & socials"] : /facebook|tiktok|twitter|x\.com|groupme|discord/.test(url) ? ["link", "Social media"] : ["globe", "Website"]);
+
+  // "Get in touch": a contact card with the main contact, other student contacts, the faculty advisor and links.
   function contactHtml(o) {
     const c = o.contact || {};
     const subject = encodeURIComponent("Question about " + o.name);
     const others = (o.officers || []).filter((n) => n !== c.name);
-    const parts = [];
-    if (c.name) parts.push(`<p><strong>${esc(c.name)}</strong>${c.role ? `, ${esc(c.role)}` : ""}</p>`);
-    if (c.email) parts.push(`<p><a class="btn gold" href="mailto:${esc(c.email)}?subject=${subject}">Email ${c.name ? esc(c.name.split(" ")[0]) : "the organization"}</a></p><p class="meta">${esc(c.email)}</p>`);
-    if (others.length) parts.push(`<p class="meta">${others.length === 1 ? "Also a contact" : "Other student contacts"}: ${others.map(esc).join(", ")}</p>`);
-    if (o.advisor && o.advisor.name && !(c.role === "Faculty advisor")) parts.push(`<p class="meta">Faculty advisor: ${esc(o.advisor.name)}${o.advisor.email ? ` · <a href="mailto:${esc(o.advisor.email)}?subject=${subject}">${esc(o.advisor.email)}</a>` : ""}</p>`);
-    if (!c.email && o.altContact) parts.push(`<p class="meta">No public email for this ${o.category === "Greek Life" ? "chapter" : "group"} yet. Questions? Ask the ${esc(o.altContact.label)} at <a href="mailto:${esc(o.altContact.email)}?subject=${subject}">${esc(o.altContact.email)}</a>.</p>`);
-    if (!c.email && !o.altContact && c.name) parts.push(`<p class="meta">No public email yet. Stop by one of their events to meet them.</p>`);
-    if (!parts.length) parts.push(`<p class="muted">A leadership contact is coming soon. In the meantime, stop by one of their events.</p>`);
-    return parts.join("");
+    const first = c.name ? esc(c.name.split(" ")[0]) : "";
+    let main = "";
+    if (c.name || c.email) {
+      main = `<div class="contact-main">
+        ${c.name ? avatar(c.name) : `<span class="avatar">${ICON.mail}</span>`}
+        <div class="contact-who">
+          ${c.name ? `<p class="contact-name">${esc(c.name)}</p>` : `<p class="contact-name">${esc(o.name)}</p>`}
+          ${c.role ? `<span class="role-pill">${esc(c.role)}</span>` : ""}
+          ${c.email ? `<p class="contact-email">${esc(c.email)}</p>` : ""}
+        </div>
+      </div>
+      ${c.email ? `<div class="contact-actions">
+        <a class="btn gold icon-btn" href="mailto:${esc(c.email)}?subject=${subject}">${ICON.mail}<span>Email ${first || "the organization"}</span></a>
+        <button type="button" class="btn ghost icon-btn" data-copy="${esc(c.email)}">${ICON.copy}<span>Copy email</span></button>
+      </div>` : ""}`;
+    }
+    const rows = [];
+    if (others.length) rows.push(`<div class="contact-row"><span class="row-label">${others.length === 1 ? "Also a contact" : "Other student contacts"}</span>
+      <div class="chips-people">${others.map((n) => `<span class="person-chip">${avatar(n, "sm")}${esc(n)}</span>`).join("")}</div></div>`);
+    if (o.advisor && o.advisor.name && c.role !== "Faculty advisor") rows.push(`<div class="contact-row"><span class="row-label">Faculty advisor</span>
+      <div class="advisor">${avatar(o.advisor.name, "sm alt")}<span>${esc(o.advisor.name)}</span>${o.advisor.email ? `<a class="mini-link" href="mailto:${esc(o.advisor.email)}?subject=${subject}" aria-label="Email ${esc(o.advisor.name)}">${ICON.mail}${esc(o.advisor.email)}</a>` : ""}</div></div>`);
+    const links = [];
+    if (o.social?.url) { const [ic, def] = linkKind(o.social.url); links.push(`<a class="link-btn" href="${esc(o.social.url)}" target="_blank" rel="noopener">${ICON[ic]}<span>${esc(o.social.label || def)}</span><span class="ext" aria-hidden="true">↗</span></a>`); }
+    if (links.length) rows.push(`<div class="contact-links">${links.join("")}</div>`);
+    let note = "";
+    if (!c.email && o.altContact) note = `<p class="contact-note">${ICON.info}<span>No public email for this ${o.category === "Greek Life" ? "chapter" : "group"} yet. Questions? Ask the ${esc(o.altContact.label)} at <a href="mailto:${esc(o.altContact.email)}?subject=${subject}">${esc(o.altContact.email)}</a>.</span></p>`;
+    else if (!c.email && c.name) note = `<p class="contact-note">${ICON.info}<span>No public email yet. Stop by one of their events to meet them.</span></p>`;
+    if (!main && !rows.length && !note) return `<div class="contact-card empty-card"><p class="contact-note">${ICON.info}<span>A leadership contact is coming soon. In the meantime, stop by one of their events.</span></p></div>`;
+    return `<div class="contact-card">${main}${note}${rows.join("")}</div>`;
   }
 
   const toLocal = (iso) => { if (!iso) return ""; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
@@ -1330,7 +1361,20 @@
       editing = null; setSession(null); toast("Signed out."); location.hash = "#/"; render(); return;
     }
     if (t.id === "modal-close") { $("#modal").close?.(); $("#modal").removeAttribute("open"); return; }
-    if (t.hasAttribute("data-copy")) { try { await navigator.clipboard.writeText(t.dataset.copy); toast("Copied."); } catch { /* shown on screen anyway */ } return; }
+    if (t.hasAttribute("data-copy")) {
+      const text = t.dataset.copy;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch {
+        // Fallback for browsers that block the clipboard API on local files.
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.append(ta); ta.select();
+        try { ok = document.execCommand("copy"); } catch { ok = false; }
+        ta.remove();
+      }
+      toast(ok ? `Copied ${text}` : `Copy this: ${text}`);
+      return;
+    }
 
     // Editing
     if (t.id === "add-recruit") { $("#recruit-rows").insertAdjacentHTML("beforeend", recruitRow()); $("#recruit-rows .recruit-row:last-child input").focus(); editing.dirty = true; return; }
