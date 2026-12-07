@@ -207,6 +207,7 @@ Object.assign(SEED_ORGS.find((o) => o.id === "men-s-club-lacrosse") || {}, {
     { label: "Spring season opener (tentative)", date: "2027-02-20T13:00:00-05:00", allDay: true },
   ],
   social: { url: "https://www.instagram.com/jmumenslacrosse/", label: "@jmumenslacrosse" },
+  contact: { name: "Will Hart", role: "President", email: "hartwb@dukes.jmu.edu" },
   altContact: { label: "UREC Sport Clubs office", email: "urec@jmu.edu" },
   photos: ["img/photos/mens-lacrosse-1.jpg", "img/photos/mens-lacrosse-2.jpg", "img/photos/mens-lacrosse-3.jpg", "img/photos/mens-lacrosse-4.jpg", "img/photos/mens-lacrosse-5.jpg"],
   verified: true,
