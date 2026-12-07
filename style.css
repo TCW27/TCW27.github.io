@@ -67,7 +67,7 @@ body { font-family: var(--body); line-height: 1.38; }
 }
 article.tile:hover { border-color: var(--yinmn-blue); }
 .tile.summary { background: var(--rich-black); border-color: var(--rich-black); }
-.tile.tint { background: #d6dde5; border-color: rgb(65 90 119 / 0.35); }
+.tile.tint { background: #ccd8e6; border-color: rgb(65 90 119 / 0.35); }
 .tile.blue { background: var(--yinmn-blue); border-color: var(--yinmn-blue); }
 .tile.navy { background: var(--oxford-blue); border-color: var(--oxford-blue); }
 .tile.dark { color: var(--platinum); }
