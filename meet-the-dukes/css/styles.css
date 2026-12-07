@@ -603,3 +603,5 @@ td .pill { background: var(--gold-band); color: var(--purple-deep); }
 .contact-note { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 10px 12px; background: var(--cream); border-left: 3px solid var(--gold); font-size: .9rem; color: var(--ink); }
 .contact-note svg { color: var(--purple); margin-top: 2px; }
 .empty-card .contact-note { margin: 0; }
+.highlights { margin: 2px 0 0; padding-left: 18px; }
+.highlights li { margin-bottom: 3px; }

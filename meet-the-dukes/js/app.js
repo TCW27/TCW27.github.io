@@ -181,19 +181,25 @@
     if (!embed && o.videoFile) return `<video class="${o.videoShape === "portrait" ? "portrait" : ""}" src="${esc(o.videoFile)}" ${o.videoPoster ? `poster="${esc(o.videoPoster)}"` : ""} controls preload="metadata" playsinline title="Introduction video for ${esc(o.name)}"></video>`;
     if (embed) return `<iframe src="${esc(embed)}" title="Introduction video for ${esc(o.name)}" allow="autoplay; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       ${preview ? "" : `<p class="meta"><a href="${esc(link)}" target="_blank" rel="noopener">Watch on ${videoHost(link)} ↗</a></p>`}`;
-    const pics = photos && photos.length ? photos : o.photo ? [o.photo] : [];
+    const pics = photos && photos.length ? photos : o.photos && o.photos.length ? o.photos : o.photo ? [o.photo] : [];
     if (pics.length) return carouselHtml(pics, o.name);
     return coverHtml(o, preview ? (link ? "That link isn't a YouTube, Vimeo or Google Drive video yet" : "Add a video or photos so this space isn't empty") : "Intro video coming soon");
   }
   async function hydrateMedia(o) {
     const slot = $("#media-slot");
-    if (!slot || slot.dataset.org !== o.id || (!o.mediaVideo && !o.mediaPhotos && !o.mediaPhoto)) return;
+    if (!slot || slot.dataset.org !== o.id) return;
+    if (!o.mediaVideo && !o.mediaPhotos && !o.mediaPhoto) {
+      // Nothing uploaded: still show bundled photos under a video.
+      if (hasVideo(o) && o.photos && o.photos.length) { $("#photo-slot").innerHTML = carouselHtml(o.photos, o.name); $$("#photo-slot .carousel").forEach(setupCarousel); }
+      return;
+    }
     const videoSrc = o.mediaVideo ? await Media.url(`${o.id}:video`) : "";
     const photos = o.mediaPhotos || o.mediaPhoto ? await Media.photoUrls(o.id) : [];
     if ($("#media-slot")?.dataset.org !== o.id) return;
     $("#media-slot").innerHTML = mediaHtml(o, { videoSrc, photos });
     // With a video on top, the photos get their own slideshow underneath.
-    $("#photo-slot").innerHTML = hasVideo(o, { videoSrc }) && photos.length ? carouselHtml(photos, o.name) : "";
+    const pics = photos.length ? photos : o.photos || [];
+    $("#photo-slot").innerHTML = hasVideo(o, { videoSrc }) && pics.length ? carouselHtml(pics, o.name) : "";
     $$("#media-slot .carousel, #photo-slot .carousel").forEach(setupCarousel);
   }
 
@@ -606,7 +612,9 @@
             <dt>Time commitment</dt><dd>${notListed(o.timeCommitment)}</dd>
             ${o.dues ? `<dt>Dues</dt><dd>${esc(o.dues)}</dd>` : ""}
             ${o.chapter ? `<dt>Chapter</dt><dd>${esc(o.chapter)}${o.established ? `, at JMU since ${esc(o.established)}` : ""}</dd>` : ""}
+            ${o.league ? `<dt>League</dt><dd>${esc(o.league)}</dd>` : ""}
             ${o.members ? `<dt>Members</dt><dd>${esc(o.members)}</dd>` : ""}
+            ${o.highlights && o.highlights.length ? `<dt>Highlights</dt><dd><ul class="highlights">${o.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></dd>` : ""}
             ${o.philanthropy ? `<dt>Philanthropy</dt><dd>${esc(o.philanthropy)}${o.volunteerHours ? ` · ${esc(o.volunteerHours)} volunteer hours last year` : ""}</dd>` : ""}
             ${o.values ? `<dt>Values</dt><dd>${esc(o.values)}</dd>` : ""}
           </dl>
@@ -719,7 +727,7 @@
     if (o.social?.url) { const [ic, def] = linkKind(o.social.url); links.push(`<a class="link-btn" href="${esc(o.social.url)}" target="_blank" rel="noopener">${ICON[ic]}<span>${esc(o.social.label || def)}</span><span class="ext" aria-hidden="true">↗</span></a>`); }
     if (links.length) rows.push(`<div class="contact-links">${links.join("")}</div>`);
     let note = "";
-    if (!c.email && o.altContact) note = `<p class="contact-note">${ICON.info}<span>No public email for this ${o.category === "Greek Life" ? "chapter" : "group"} yet. Questions? Ask the ${esc(o.altContact.label)} at <a href="mailto:${esc(o.altContact.email)}?subject=${subject}">${esc(o.altContact.email)}</a>.</span></p>`;
+    if (!c.email && o.altContact) note = `<p class="contact-note">${ICON.info}<span>No public email for this ${o.category === "Greek Life" ? "chapter" : o.category === "Club Sports" ? "team" : "group"} yet. Questions? Ask the ${esc(o.altContact.label)} at <a href="mailto:${esc(o.altContact.email)}?subject=${subject}">${esc(o.altContact.email)}</a>.</span></p>`;
     else if (!c.email && c.name) note = `<p class="contact-note">${ICON.info}<span>No public email yet. Stop by one of their events to meet them.</span></p>`;
     if (!main && !rows.length && !note) return `<div class="contact-card empty-card"><p class="contact-note">${ICON.info}<span>A leadership contact is coming soon. In the meantime, stop by one of their events.</span></p></div>`;
     return `<div class="contact-card">${main}${note}${rows.join("")}</div>`;
@@ -1046,7 +1054,7 @@
       ["timeCommitment", "Add the time commitment", !!o.timeCommitment],
       ["contactEmail", "Add a contact email", !!o.contact?.email],
       ["recruitmentInfo", "Explain how to join", !!(o.recruitmentInfo || o.recruitment.length)],
-      ["media", "Add photos", !!(o.mediaPhotos || o.mediaPhoto || o.photo)],
+      ["media", "Add photos", !!(o.mediaPhotos || o.mediaPhoto || o.photo || (o.photos && o.photos.length))],
       ["videoUrl", "Add an intro video", !!(o.videoUrl || o.mediaVideo || o.videoFile)],
       ["socialUrl", "Link your social media", !!o.social?.url],
     ];

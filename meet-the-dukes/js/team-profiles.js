@@ -182,3 +182,40 @@ SEED_EVENTS.push(
     date: "2027-02-04T19:00:00-05:00", location: "Room to be announced",
     description: "A hands-on recruitment event before applications close on February 6." },
 );
+
+// Men's Club Lacrosse: details from UREC's official club page
+// (jmu.edu/recreation/sports/sport-clubs/clubs/menslacrosse.shtml). Tryout and event dates
+// for spring 2027 are DEMO placeholders until the club confirms them.
+Object.assign(SEED_ORGS.find((o) => o.id === "men-s-club-lacrosse") || {}, {
+  about: "A men's sport club with about 60 active members, competing in the Men's Collegiate Lacrosse Association (MCLA). The competitive season is in the spring, and the team keeps practicing, scrimmaging and playing games in the fall.",
+  mission: "To compete at the highest level of collegiate club lacrosse and build leadership and other important team-building skills within our members.",
+  dayToDay: "Practices 3–4 days a week, about 2 hours each. The team plays 2–3 games in the fall and 12 in the spring, travels to away games, and builds friendships off the field.",
+  requirements: "Tryouts are required. The club holds four days of tryouts at the start of each semester, with several chances to try out if one conflicts with class.",
+  timeCommitment: "3–4 practices a week (about 2 hours each), plus games",
+  dues: "$500 per semester, covering game fees, equipment and travel.",
+  league: "Men's Collegiate Lacrosse Association (MCLA)",
+  members: "About 60",
+  highlights: [
+    "2021–22: went 7–2 in its first MCLA season and qualified for the conference playoffs",
+    "2018–19: 10–2 record and ranked second in the NCLL",
+    "2016–17: ranked second in the NCLL and reached championship weekend",
+  ],
+  recruitmentInfo: "Tryouts are held over four days at the start of each semester. Bring your stick and gear, and follow @jmumenslacrosse for exact times and locations.",
+  recruitment: [
+    { label: "Spring tryouts begin (tentative)", date: "2027-01-25T19:00:00-05:00", note: "Four days of drills and scrimmages" },
+    { label: "Last day of tryouts (tentative)", date: "2027-01-28T19:00:00-05:00" },
+    { label: "Spring season opener (tentative)", date: "2027-02-20T13:00:00-05:00", allDay: true },
+  ],
+  social: { url: "https://www.instagram.com/jmumenslacrosse/", label: "@jmumenslacrosse" },
+  altContact: { label: "UREC Sport Clubs office", email: "urec@jmu.edu" },
+  photos: ["img/photos/mens-lacrosse-1.jpg", "img/photos/mens-lacrosse-2.jpg", "img/photos/mens-lacrosse-3.jpg", "img/photos/mens-lacrosse-4.jpg", "img/photos/mens-lacrosse-5.jpg"],
+  verified: true,
+});
+SEED_EVENTS.push(
+  { id: "mlax-27-org-night", type: "Meet the Org", orgId: "men-s-club-lacrosse", title: "Meet Men's Club Lacrosse at Student Org Night",
+    date: "2027-01-26T17:00:00-05:00", end: "2027-01-26T21:00:00-05:00", location: "Location to be announced",
+    description: "Stop by the lacrosse table to meet players and ask about tryouts." },
+  { id: "mlax-27-tryouts", type: "Recruitment", orgId: "men-s-club-lacrosse", title: "Men's Club Lacrosse Spring Tryouts (tentative)",
+    date: "2027-01-25T19:00:00-05:00", end: "2027-01-28T21:00:00-05:00", location: "Location to be announced",
+    description: "Four evenings of drills and scrimmages. Come to as many as you can; bring your stick and gear." },
+);
