@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scheduled Monitoring Agents | Tallon Cummings-Watson</title>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body class="doc">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <p class="crumb"><a href="../../index.html">Back to portfolio</a> · <a href="../../how-made/monitoring-agents.html">How this was made</a></p>
+      <p class="kicker">Artifact · CIS 498 AI for Business</p>
+      <h1>Scheduled Monitoring Agents</h1>
+      <p>The configuration and scripts behind a security-patch alert tracker and a rate tracker with an approval-gated escalation agent.</p>
+    </header>
+    <main class="doc-body">
+<p class="callout">Email addresses in the configuration files are replaced with example.com placeholders. Two scheduled agents built for a CPA firm in Claude Cowork. The model fetches official data and sends email; the Python scripts below make every decision that must be repeatable, so the same inputs always produce the same result.</p>
+<h2>Rate tracker and escalation agent</h2>
+<p><b>Trigger rule:</b> Escalate when a rate is at least 0.05 percentage points (5 basis points) away from the average of its last 5 readings, in either direction, AND the rate is at or above the item&#x27;s target_or_budget in the reference file.</p>
+<p><b>Approval:</b> the escalation agent emails a draft memo marked APPROVAL REQUIRED. Nothing goes final until the approver replies APPROVE, with one reminder after 24 hours.</p>
+<h3>Reference table (what each rate means to the firm)</h3>
+<div class="scroll"><table><thead><tr><th>Rate</th><th>Firm decision it drives</th><th>Target</th><th>Criticality</th><th>Owner</th><th>Decide within</th></tr></thead><tbody><tr><td class="">1-Month Treasury par yield</td><td class="">Park idle off-season operating cash in a 4-week T-bill ladder once the yield reaches the target</td><td class="num">4.25%</td><td class="">Medium</td><td class="">Firm Controller</td><td class="">2 business days</td></tr><tr><td class="">3-Month Treasury par yield</td><td class="">Invest the partner quarterly estimated-tax reserve in 13-week bills once the yield reaches the target</td><td class="num">4.40%</td><td class="">High</td><td class="">Chief Financial Officer</td><td class="">2 business days</td></tr><tr><td class="">6-Month Treasury par yield</td><td class="">Lock in yield on cash set aside for spring 2027 tax-season payroll once the yield reaches the target</td><td class="num">4.45%</td><td class="">High</td><td class="">Chief Financial Officer</td><td class="">3 business days</td></tr><tr><td class="">1-Year Treasury par yield</td><td class="">Monitor only; no current decision depends on this rate</td><td class="num">Monitor only</td><td class="">Low</td><td class="">Firm Controller</td><td class="">None</td></tr><tr><td class="">2-Year Treasury par yield</td><td class="">Update the risk-free discount rate table client accounting services uses for 2-year client leases (private-company risk-free rate election) when the rate reaches the review point</td><td class="num">4.80%</td><td class="">Medium</td><td class="">Client Accounting Services Lead</td><td class="">5 business days</td></tr><tr><td class="">5-Year Treasury par yield</td><td class="">Update the risk-free discount rate table for 5-year client leases when the rate reaches the review point</td><td class="num">4.85%</td><td class="">Medium</td><td class="">Client Accounting Services Lead</td><td class="">5 business days</td></tr><tr><td class="">10-Year Treasury par yield</td><td class="">Refresh the risk-free rate input in client valuation and impairment workpapers when the rate reaches the review point</td><td class="num">4.90%</td><td class="">Medium</td><td class="">Advisory Practice Lead</td><td class="">5 business days</td></tr><tr><td class="">Secured Overnight Financing Rate (SOFR)</td><td class="">Firm line of credit for tax-season payroll is priced at SOFR plus a spread; the budget assumes SOFR at or below the ceiling</td><td class="num">4.00%</td><td class="">High</td><td class="">Chief Financial Officer</td><td class="">1 business day</td></tr></tbody></table></div>
+<h3>Files</h3>
+<ul class="files">
+<li><a href="rate-tracker/value_tracker.py">value_tracker.py</a>: validates readings, compares with history, checks the trigger rule, builds the PDF summary and email.</li>
+<li><a href="rate-tracker/escalation_agent.py">escalation_agent.py</a>: duplicate and re-trigger checks, rule re-check on fresh data, draft memos, approval and reminder handling, escalation log.</li>
+<li><a href="rate-tracker/a4_common.py">a4_common.py</a>: shared rule logic so both agents evaluate the trigger the same way.</li>
+<li><a href="rate-tracker/config.json">config.json</a>: sources, trigger rule, re-trigger rule, and approval settings.</li>
+<li><a href="rate-tracker/reference.csv">reference.csv</a>: the table above.</li>
+<li><a href="rate-tracker/fixtures.json">fixtures.json</a>: simulated readings for test mode only (not real market data).</li>
+</ul>
+<h2>Security alert tracker</h2>
+<p>A daily tracker for the firm's IT and information security team. It checks Windows patches through Microsoft's MSRC Security Update Guide API, Apple security releases for iOS and iPadOS, and Adobe Acrobat and Reader bulletins, then emails a one-page summary that flags critical items and the action to take.</p>
+<ul class="files">
+<li><a href="security-alert-tracker/tracker.py">tracker.py</a>: compares with alert history, applies the critical rules, builds the PDF summary and email.</li>
+<li><a href="security-alert-tracker/config.json">config.json</a>: sources, query rules, and critical rules.</li>
+</ul>
+    </main>
+  </div>
+</body>
+</html>

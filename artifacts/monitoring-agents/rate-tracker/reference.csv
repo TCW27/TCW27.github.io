@@ -1,0 +1,9 @@
+item_id,item,business_use,target_or_budget,unit,criticality,owner,decision_deadline
+UST_1M,1-Month Treasury par yield,Park idle off-season operating cash in a 4-week T-bill ladder once the yield reaches the target,4.25,percent,Medium,Firm Controller,2 business days
+UST_3M,3-Month Treasury par yield,Invest the partner quarterly estimated-tax reserve in 13-week bills once the yield reaches the target,4.40,percent,High,Chief Financial Officer,2 business days
+UST_6M,6-Month Treasury par yield,Lock in yield on cash set aside for spring 2027 tax-season payroll once the yield reaches the target,4.45,percent,High,Chief Financial Officer,3 business days
+UST_1Y,1-Year Treasury par yield,Monitor only; no current decision depends on this rate,Monitor only,percent,Low,Firm Controller,None
+UST_2Y,2-Year Treasury par yield,Update the risk-free discount rate table client accounting services uses for 2-year client leases (private-company risk-free rate election) when the rate reaches the review point,4.80,percent,Medium,Client Accounting Services Lead,5 business days
+UST_5Y,5-Year Treasury par yield,Update the risk-free discount rate table for 5-year client leases when the rate reaches the review point,4.85,percent,Medium,Client Accounting Services Lead,5 business days
+UST_10Y,10-Year Treasury par yield,Refresh the risk-free rate input in client valuation and impairment workpapers when the rate reaches the review point,4.90,percent,Medium,Advisory Practice Lead,5 business days
+SOFR,Secured Overnight Financing Rate (SOFR),Firm line of credit for tax-season payroll is priced at SOFR plus a spread; the budget assumes SOFR at or below the ceiling,4.00,percent,High,Chief Financial Officer,1 business day

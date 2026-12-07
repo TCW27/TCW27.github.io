@@ -1,0 +1,92 @@
+{
+  "tracker": {
+    "name": "CPA Firm Rate Tracker",
+    "version": "1.0",
+    "build_path": "Path B (Cowork scheduled task)",
+    "owner": "Tallon Cummings-Watson"
+  },
+  "report": {
+    "title": "Value Tracker Summary",
+    "prepared_for": "Finance Committee, CPA Firm",
+    "timezone": "America/New_York",
+    "verification_notice": "AI-assisted summary. Confirm values at the linked source before acting.",
+    "pdf_filename_format": "Value_Summary_{date}.pdf"
+  },
+  "email": {
+    "from_inbox": "tracker-inbox@example.com",
+    "summary_to": ["owner@example.com"],
+    "blocked_domains": ["jmu.edu"],
+    "summary_never_to": ["instructor-inbox@example.com"],
+    "subject_format": "[Value Summary] {date} | {changed} changed | {escalated} escalated",
+    "test_subject_prefix": "[TEST] "
+  },
+  "storage": {
+    "drive_folder_name": "A4_Value_Tracker",
+    "history_file_prefix": "value_history_",
+    "handoff_file_prefix": "escalations_",
+    "escalation_log_prefix": "escalation_log_",
+    "test_prefix": "test_",
+    "reference_file": "reference.csv",
+    "fixture_file": "fixtures.json"
+  },
+  "sources": {
+    "treasury_par_yield": {
+      "name": "U.S. Treasury Daily Par Yield Curve (XML feed)",
+      "url_template": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month={yyyymm}",
+      "as_of_field": "NEW_DATE",
+      "rule": "Use the entry with the latest NEW_DATE. If the current month has no entries yet, use the previous month's feed.",
+      "terms": "Treasury publishes this XML feed for developers (home.treasury.gov/treasury-daily-interest-rate-xml-feed)."
+    },
+    "nyfed_sofr": {
+      "name": "New York Fed SOFR (Markets Data API)",
+      "url_template": "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json?startDate={start}&endDate={end}",
+      "lookback_days": 10,
+      "as_of_field": "effectiveDate",
+      "rule": "Use the entry with the latest effectiveDate. Do not use the /last/ endpoint; it returned stale data in testing.",
+      "terms": "Automated, non-disruptive access permitted under the New York Fed Terms of Use.",
+      "attribution": "SOFR data: (c) 2026 Federal Reserve Bank of New York. Subject to the Terms of Use posted at newyorkfed.org. This tracker is not affiliated with the New York Fed."
+    }
+  },
+  "items": [
+    {"id": "UST_1M",  "item": "1-Month Treasury par yield",  "source": "treasury_par_yield", "field": "BC_1MONTH", "unit": "percent (annualized yield)"},
+    {"id": "UST_3M",  "item": "3-Month Treasury par yield",  "source": "treasury_par_yield", "field": "BC_3MONTH", "unit": "percent (annualized yield)"},
+    {"id": "UST_6M",  "item": "6-Month Treasury par yield",  "source": "treasury_par_yield", "field": "BC_6MONTH", "unit": "percent (annualized yield)"},
+    {"id": "UST_1Y",  "item": "1-Year Treasury par yield",   "source": "treasury_par_yield", "field": "BC_1YEAR",  "unit": "percent (annualized yield)"},
+    {"id": "UST_2Y",  "item": "2-Year Treasury par yield",   "source": "treasury_par_yield", "field": "BC_2YEAR",  "unit": "percent (annualized yield)"},
+    {"id": "UST_5Y",  "item": "5-Year Treasury par yield",   "source": "treasury_par_yield", "field": "BC_5YEAR",  "unit": "percent (annualized yield)"},
+    {"id": "UST_10Y", "item": "10-Year Treasury par yield",  "source": "treasury_par_yield", "field": "BC_10YEAR", "unit": "percent (annualized yield)"},
+    {"id": "SOFR",    "item": "Secured Overnight Financing Rate (SOFR)", "source": "nyfed_sofr", "field": "percentRate", "unit": "percent (annualized rate)"}
+  ],
+  "trigger_rule": {
+    "plain_english": "Escalate when a rate is at least 0.05 percentage points (5 basis points) away from the average of its last 5 readings, in either direction, AND the rate is at or above the item's target_or_budget in the reference file.",
+    "logic": "AND",
+    "conditions": [
+      {"id": "C1_move_vs_average", "type": "abs_move_from_prior_average", "prior_readings": 5, "min_prior_readings": 1, "threshold": 0.05, "unit": "percentage points",
+       "label": "At least 0.05 pp (5 bp) from its last-5-reading average"},
+      {"id": "C2_at_or_above_target", "type": "reference_threshold", "reference_column": "target_or_budget", "operator": ">=",
+       "label": "At or above the reference file target/budget"}
+    ]
+  },
+  "retrigger_rule": {
+    "plain_english": "An item that already has a notice (Drafted, Reminder sent, Approved, or Rejected) gets a new notice only if (a) a reading after that notice fell below the target and the item now meets the rule again, or (b) the value is at least 0.10 percentage points (10 basis points) further from the value that fired the original notice, in the same direction.",
+    "blocking_statuses": ["Drafted", "Reminder sent", "Approved", "Rejected"],
+    "further_move_threshold": 0.10
+  },
+  "escalation": {
+    "agent_name": "Rate Watch Escalation Agent",
+    "to_line": "Finance Committee, CPA Firm",
+    "approver_name": "Tallon Cummings-Watson",
+    "approver_email": "owner@example.com",
+    "distribution_list": ["owner@example.com", "instructor-inbox@example.com"],
+    "test_observer_cc": ["observer-inbox@example.com"],
+    "reminder_after_hours": 24,
+    "max_reminders": 1,
+    "notice_prefix": "cummings-watson",
+    "memo_filename": "cummings-watson_value_notification.pdf",
+    "draft_subject_format": "[DRAFT, APPROVAL REQUIRED] {notice_id} | {item} | {criticality}",
+    "final_subject_format": "[VALUE NOTIFICATION] {notice_id} | {item} | {criticality}",
+    "reminder_subject_format": "[REMINDER] [DRAFT, APPROVAL REQUIRED] {notice_id} | {item} | {criticality}",
+    "draft_verification_notice": "AI-drafted. Approver must confirm every value against the linked sources before replying APPROVE.",
+    "final_verification_notice": "AI-drafted. Approver has confirmed values against linked sources."
+  }
+}

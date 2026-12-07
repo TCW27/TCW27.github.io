@@ -1,0 +1,79 @@
+{
+  "tracker": {
+    "name": "CPA Firm Alert Tracker",
+    "version": "1.0",
+    "build_path": "Path B (Cowork scheduled task)",
+    "owner": "Tallon Cummings-Watson"
+  },
+  "report": {
+    "title": "Alert Update Summary",
+    "prepared_for": "IT & Information Security, CPA Firm",
+    "timezone": "America/New_York",
+    "verification_notice": "AI-assisted summary. Confirm details at the linked vendor source before acting.",
+    "no_new_text": "No new updates since last run.",
+    "pdf_filename_format": "Alert_Summary_{date}.pdf"
+  },
+  "email": {
+    "from_inbox": "tracker-inbox@example.com",
+    "to": ["owner@example.com", "instructor-inbox@example.com"],
+    "test_to": ["owner@example.com"],
+    "blocked_domains": ["jmu.edu"],
+    "subject_format": "[Alert Summary] {date} | {new} new | {critical} critical"
+  },
+  "storage": {
+    "drive_folder_name": "Lab6_Alert_Tracker",
+    "history_file_prefix": "alert_history_",
+    "script_file": "tracker.py"
+  },
+  "sources": [
+    {
+      "id": "windows",
+      "name": "Windows",
+      "official_source": "MSRC Security Update Guide API",
+      "base_url": "https://api.msrc.microsoft.com/sug/v2.0/en-US/affectedProduct",
+      "products": [
+        {"label": "Windows 11 24H2 (x64)", "msrc_product": "Windows 11 Version 24H2 for x64-based Systems"},
+        {"label": "Windows 11 25H2 (x64)", "msrc_product": "Windows 11 Version 25H2 for x64-based Systems"}
+      ],
+      "queries": {
+        "latest_release": "{base_url}?$filter=product eq '{msrc_product}'&$orderby=releaseDate desc&$top=1",
+        "critical_check": "{base_url}?$filter=product eq '{msrc_product}' and severityId eq 100000000&$orderby=releaseDate desc&$top=1",
+        "important_check": "{base_url}?$filter=product eq '{msrc_product}' and severityId eq 100000001&$orderby=releaseDate desc&$top=1"
+      },
+      "query_rules": "Max two filter clauses when product is one of them. The API silently ignores the whole filter on unsupported combinations, so every returned record's product must equal msrc_product exactly or the query counts as Failed.",
+      "latest_n": 1,
+      "critical_rule": "MSRC severity is Critical",
+      "action_template": "Deploy {update_name} to {product}"
+    },
+    {
+      "id": "ios",
+      "name": "Apple iOS",
+      "official_source": "Apple security releases",
+      "list_url": "https://support.apple.com/en-us/100100",
+      "tracked_lines": [
+        {"label": "iOS/iPadOS 27.x", "name_prefix": "iOS 27"},
+        {"label": "iOS/iPadOS 26.x", "name_prefix": "iOS 26"}
+      ],
+      "latest_n_per_line": 2,
+      "severity_note": "Apple does not publish a severity rating; record Not stated.",
+      "critical_rule": "Apple's release page says the issue may have been exploited",
+      "action_template": "Update firm iPhones and iPads to {update_name}"
+    },
+    {
+      "id": "adobe",
+      "name": "Adobe Acrobat/Reader",
+      "category": "PDF and document tools (industry category)",
+      "official_source": "Adobe Acrobat and Reader security bulletins",
+      "list_url": "https://helpx.adobe.com/security/products/acrobat.html",
+      "tracked_versions": [
+        "Acrobat DC / Acrobat Reader DC (Continuous)",
+        "Acrobat 2024 / Acrobat Reader 2024 (Classic)"
+      ],
+      "product_label": "Adobe Acrobat/Reader",
+      "latest_n": 3,
+      "critical_rule": "Highest CVE severity in the bulletin is Critical",
+      "action_template": "Patch Acrobat and Reader per {update_name}",
+      "industry_reason": "CPA firms move tax returns, client source documents, and engagement letters as PDFs, so a malicious PDF opened in an unpatched Acrobat is a direct path to client data."
+    }
+  ]
+}

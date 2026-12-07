@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scheduled Monitoring Agents | Tallon Cummings-Watson</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="doc">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <p class="crumb"><a href="../index.html">Back to portfolio</a></p>
+      <p class="kicker">How this was made · CIS 498 AI for Business</p>
+      <h1>Scheduled Monitoring Agents</h1>
+      <p>Two Cowork scheduled tasks for a CPA firm, the second reusing and extending the first.</p>
+    </header>
+    <main class="doc-body">
+<h2>The problem</h2>
+<p>An IT team needs to know when a critical patch lands for the systems it supports, and a finance committee needs to know when a rate crosses a level that changes a real decision. Both are monitoring jobs that run every day and should only interrupt people when something matters.</p>
+<h2>How I built it</h2>
+<ol><li><b>Security alert tracker.</b> A daily Cowork task that pulls Windows patches from Microsoft's MSRC API, Apple security releases, and Adobe Acrobat and Reader bulletins, then emails a one-page PDF summary from the tracker's own inbox.</li><li><b>Rate tracker.</b> Reused the alert tracker's script and adapted it to Treasury par yields and SOFR, each tied in a reference table to a firm decision, a target, an owner, and a deadline.</li><li><b>Escalation agent.</b> Reads the tracker's handoff file, re-checks the rule against freshly fetched values, drafts a memo, and waits for approval.</li><li>Split the work so the model fetches and emails while Python makes every decision that must repeat: comparisons, rule checks, duplicates, re-triggers, and PDFs.</li><li>Built a test mode that runs on simulated fixtures with a [TEST] subject line, and blocked the school email domain so tests never reach real inboxes.</li></ol>
+<h2>Controls built in</h2>
+<ul><li>Trigger: a rate escalates only when it moves at least 5 basis points from its last five readings and is at or above its target.</li><li>Approval gate: draft memos need an APPROVE reply from the named approver; one reminder after 24 hours.</li><li>Re-trigger rule: an item that already has a notice gets a new one only if it fell below target and came back, or moved 10 more basis points.</li><li>Every notice and decision is written to an escalation log.</li></ul>
+<h2>What I caught in testing</h2>
+<ul><li>The MSRC API silently ignores filter combinations it does not support and returns unfiltered data, so every returned record must match the product exactly or the query counts as Failed.</li><li>The SOFR "latest" endpoint returned stale data, so the tracker searches a date range and uses the newest effective date instead.</li></ul>
+    </main>
+  </div>
+</body>
+</html>

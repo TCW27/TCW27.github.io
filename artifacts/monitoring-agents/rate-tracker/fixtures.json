@@ -1,0 +1,26 @@
+{
+  "_note": "SIMULATED readings for A4 test mode only. Values are made up to exercise the trigger rule; they are not real Treasury or SOFR data. Seed history = 5 prior business days. Runs are used in this order: T1_case2, T2_case1, T3_case3.",
+  "seed_history": {
+    "as_of_dates": ["2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21"],
+    "values": {"UST_1M": "4.28", "UST_3M": "4.32", "UST_6M": "4.50", "UST_1Y": "4.64", "UST_2Y": "4.74", "UST_5Y": "4.76", "UST_10Y": "4.93", "SOFR": "3.92"}
+  },
+  "runs": {
+    "T1_case2": {
+      "label": "Test case 2: UST_3M moves 0.07 pp but stays below its 4.40 target (meets only one condition)",
+      "as_of": "2026-11-24",
+      "values": {"UST_1M": "4.28", "UST_3M": "4.39", "UST_6M": "4.50", "UST_1Y": "4.64", "UST_2Y": "4.74", "UST_5Y": "4.76", "UST_10Y": "4.93", "SOFR": "3.92"}
+    },
+    "T2_case1": {
+      "label": "Test case 1: UST_6M jumps 0.10 pp to 4.60, above its 4.45 target (meets both conditions)",
+      "as_of": "2026-11-25",
+      "values": {"UST_1M": "4.28", "UST_3M": "4.39", "UST_6M": "4.60", "UST_1Y": "4.64", "UST_2Y": "4.74", "UST_5Y": "4.76", "UST_10Y": "4.93", "SOFR": "3.92"},
+      "refetch": {"UST_6M": "4.60"}
+    },
+    "T3_case3": {
+      "label": "Test case 3: same values as case 1, run again with no further change (UST_6M still meets the rule; re-trigger rule not met)",
+      "as_of": "2026-11-26",
+      "values": {"UST_1M": "4.28", "UST_3M": "4.39", "UST_6M": "4.60", "UST_1Y": "4.64", "UST_2Y": "4.74", "UST_5Y": "4.76", "UST_10Y": "4.93", "SOFR": "3.92"},
+      "refetch": {"UST_6M": "4.60"}
+    }
+  }
+}

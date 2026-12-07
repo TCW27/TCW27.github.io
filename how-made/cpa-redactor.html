@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CPA Document Redactor | Tallon Cummings-Watson</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="doc">
+  <div class="doc-wrap">
+    <header class="doc-head">
+      <p class="crumb"><a href="../index.html">Back to portfolio</a></p>
+      <p class="kicker">How this was made · Client Work · AI Advisor role</p>
+      <h1>CPA Document Redactor</h1>
+      <p>A local Windows program that permanently redacts client PII in PDFs so the firm can use AI on client documents safely.</p>
+    </header>
+    <main class="doc-body">
+<h2>The problem</h2>
+<p>The firm wanted to use AI on client documents, but tax and accounting files are full of names, Social Security numbers, bank information, and addresses. Sending those to a model is a data-protection risk. The tool had to remove that information before any AI ever saw the file, and it had to run locally.</p>
+<h2>How I built it</h2>
+<ol><li>Defined what counts as sensitive: names, SSNs, bank information, and addresses, with separate rules for signatures and handwriting.</li><li>Worked with Claude on the large amount of code a Windows desktop app needs, while I made the decisions on appearance, functionality, and accessibility.</li><li>Made redaction permanent: the text is removed from the PDF, not covered with a box, so it cannot be recovered or read by a model.</li><li>Designed an approve/reject review screen that appears only for files the program flags, so a person checks the uncertain cases without reviewing every page.</li><li>Added a re-identification warning for rare combinations of leftover details that could still point to a client.</li></ol>
+<h2>How I checked it</h2>
+<ul><li>Accuracy is measured against a labeled test set built from fake data, never real client files, and tracked over time.</li><li>Signatures are always redacted; other handwriting is flagged for a person to decide.</li></ul>
+<h2>What this shows</h2>
+<p>Privacy has to be designed into the workflow. A redaction that only looks right on screen is a control that fails silently, which is exactly the kind of gap tech risk work is meant to catch.</p>
+<h2>Note on files</h2>
+<p>This is client work, so the program and its files stay with the firm.</p>
+    </main>
+  </div>
+</body>
+</html>
