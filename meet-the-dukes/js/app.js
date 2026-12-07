@@ -611,7 +611,8 @@
             <dt>Membership requirements</dt><dd>${notListed(o.requirements)}</dd>
             <dt>Time commitment</dt><dd>${notListed(o.timeCommitment)}</dd>
             ${o.dues ? `<dt>Dues</dt><dd>${esc(o.dues)}</dd>` : ""}
-            ${o.chapter ? `<dt>Chapter</dt><dd>${esc(o.chapter)}${o.established ? `, at JMU since ${esc(o.established)}` : ""}</dd>` : ""}
+            ${o.chapter ? `<dt>Chapter</dt><dd>${esc(o.chapter)}${o.established ? `, at JMU since ${esc(o.established)}` : ""}${o.founded ? ` (founded ${esc(o.founded)})` : ""}</dd>` : ""}
+            ${o.gpa ? `<dt>Academics</dt><dd>${esc(o.gpa)}</dd>` : ""}
             ${o.league ? `<dt>League</dt><dd>${esc(o.league)}</dd>` : ""}
             ${o.members ? `<dt>Members</dt><dd>${esc(o.members)}</dd>` : ""}
             ${o.highlights && o.highlights.length ? `<dt>Highlights</dt><dd><ul class="highlights">${o.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></dd>` : ""}

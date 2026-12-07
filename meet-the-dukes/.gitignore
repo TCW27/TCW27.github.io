@@ -1,0 +1,4 @@
+PRIVATE-*
+*.csv
+*.docx
+.DS_Store

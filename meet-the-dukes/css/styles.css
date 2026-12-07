@@ -36,16 +36,22 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.25; }
 .nav a.active { border-bottom-color: var(--purple); font-weight: 700; }
 .badge:not(:empty) { background: var(--purple); color: #fff; border-radius: 9px; padding: 0 6px; font-size: .72rem; margin-left: 2px; }
 
-/* Banner: drop a campus photo at img/banner.jpg and it appears behind the purple wash. */
+/* Banner: crisp vector design (no photo, so it stays sharp at any screen size).
+   Purple gradient with soft glows, faint diagonal texture and a Blue Ridge silhouette. */
 .banner {
+  position: relative;
+  overflow: hidden;
   background:
-    linear-gradient(rgba(69, 0, 132, .55), rgba(50, 0, 95, .78)),
-    url("../img/banner.jpg") center 35% / cover no-repeat,
-    var(--purple-deep);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='.07' d='M0 70 L120 40 L230 66 L360 22 L480 60 L610 30 L740 64 L880 18 L1010 58 L1140 34 L1270 62 L1440 28 V120 H0Z'/%3E%3Cpath fill='%23ffffff' fill-opacity='.10' d='M0 96 L150 66 L300 90 L450 58 L600 88 L760 62 L920 92 L1080 60 L1240 88 L1440 64 V120 H0Z'/%3E%3C/svg%3E") bottom / 100% 70px no-repeat,
+    radial-gradient(60% 140% at 85% 0%, rgba(203, 182, 119, .28), transparent 60%),
+    radial-gradient(50% 120% at 10% 100%, rgba(140, 90, 210, .45), transparent 65%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 14px),
+    linear-gradient(120deg, #2a0057 0%, #450084 55%, #5b1a9e 100%);
   color: #fff;
 }
-.banner .wrap { min-height: 170px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; }
-.banner h1 { margin: 0; font-size: 2rem; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,.45); }
+.banner .wrap { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 16px 34px; }
+.banner h1::after { content: ""; display: block; width: 64px; height: 4px; margin: 12px auto 0; border-radius: 2px; background: var(--gold, #cbb677); }
+.banner h1 { margin: 0; font-size: 2.1rem; text-align: center; letter-spacing: .01em; text-shadow: 0 2px 10px rgba(20,0,45,.35); }
 
 .reminder-banner { background: var(--cream); border-bottom: 1px solid var(--gold); padding: 10px 16px; text-align: center; font-size: .95rem; }
 .reminder-banner .btn { margin-left: 10px; }

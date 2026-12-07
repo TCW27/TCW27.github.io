@@ -25,7 +25,6 @@ const TEAM_PROFILES = {
     requirements: "Open to all majors, with a focus on College of Business students.",
     timeCommitment: "2–3 hours a week",
     recruitmentInfo: "Recruits in the fall. Check the club's Instagram for details.",
-    verified: true,
   },
   "phi-kappa-psi-fraternity": {
     name: "Phi Kappa Psi (Virginia Theta)",
@@ -220,3 +219,44 @@ SEED_EVENTS.push(
     date: "2027-01-25T19:00:00-05:00", end: "2027-01-28T21:00:00-05:00", location: "Location to be announced",
     description: "Four evenings of drills and scrimmages. Come to as many as you can; bring your stick and gear." },
 );
+
+// Men's Basketball: details from UREC's official club page (jmu.edu/recreation/sports/sport-clubs/clubs/mensbasketball.shtml).
+Object.assign(SEED_ORGS.find((o) => o.id === "basketball-men-s") || {}, {
+  about: "A competitive men's club basketball team of 20–25 players, and the 2024 NCBBA National Champions. The team plays in the National Club Basketball Association, which has more than 150 teams; its division is nine Virginia schools.",
+  mission: "To keep playing organized basketball at a very competitive level, with the goal of winning the Club Basketball National Championship, while helping out in the community and representing JMU well.",
+  dayToDay: "The season runs through both semesters. The team hosts home tournaments at UREC each semester, travels to other schools for tournaments, and plays the regional and national tournaments in the spring. Members also help with fundraising and community service around campus.",
+  requirements: "Tryouts are held each fall at UREC. You need to be able to play at a high level and be willing to help with the club's fundraising and community service.",
+  timeCommitment: "Practices 2–3 times a week, with games about every other week",
+  dues: "$250–350 per year.",
+  league: "National Club Basketball Association (NCBBA)",
+  members: "20–25",
+  highlights: [
+    "2024: NCBBA National Champions",
+    "2023: ranked #2 in the country and won the regional tournament",
+    "2019: regional tournament champions and JMU Invitational champions",
+    "2015–16: reached the national championship game",
+    "2007–08: UREC Sport Club of the Year",
+  ],
+  recruitmentInfo: "Tryouts are held each fall at UREC. Follow @jmuclubbasketball on Instagram for tryout dates.",
+  social: { url: "https://www.instagram.com/jmuclubbasketball/", label: "@jmuclubbasketball" },
+  altContact: { label: "UREC Sport Clubs office", email: "urec@jmu.edu" },
+  verified: true,
+});
+
+// Alpha Phi: completed from the chapter's official Fraternity & Sorority Life page
+// (jmu.edu/osl/fsl/greek-organizations/alpha-phi.shtml) and FSL's time-and-cost guidance.
+Object.assign(SEED_ORGS.find((o) => o.id === "alpha-phi") || {}, {
+  council: "Panhellenic Council",
+  established: "1990",
+  founded: "1872",
+  members: "About 250",
+  requirements: "Join through Panhellenic sorority recruitment, a structured process each fall. If the chapter still has openings afterward, it may hold continuous open bidding events. Register through JMU Fraternity & Sorority Life.",
+  timeCommitment: "Weekly chapter meetings, plus a weekly new member meeting during the new member period (no longer than 8 weeks), and sisterhood and philanthropy events",
+  recruitmentInfo: "Alpha Phi recruits through Panhellenic formal recruitment each fall. Registration opens over the summer and closes in early September; after that, watch for continuous open bidding. Questions go to Fraternity & Sorority Life at fsl@jmu.edu.",
+  gpa: "3.26 chapter GPA",
+  highlights: [
+    "2025: Outstanding Educational Program award",
+    "2024: Gold for Excellence in Member Development, and Gold for Excellence in Philanthropy and Service",
+    "In good standing with the university",
+  ],
+});
