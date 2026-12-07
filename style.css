@@ -279,3 +279,12 @@ article.tile.clickable { cursor: pointer; }
   .board > .title-tile { grid-column: 1; grid-row: 1; }
   .board > #skills { grid-column: 1; grid-row: 2; }
 }
+
+/* Project card shades: three deeper blues/slates (light text) and three light blue-grays (dark text) */
+.tile.deep-steel { background: #2f4560; border-color: #2f4560; }
+.tile.steel { background: #415a77; border-color: #415a77; }
+.tile.slate { background: #4f5d6e; border-color: #4f5d6e; }
+.tile.sky { background: #ccd8e6; border-color: rgb(65 90 119 / 0.35); }
+.tile.mist { background: #e3e7ec; border-color: rgb(65 90 119 / 0.3); }
+.tile.fog { background: #cbd3dc; border-color: rgb(65 90 119 / 0.35); }
+.tile.sky .covers li, .tile.mist .covers li, .tile.fog .covers li { border-top-color: rgb(65 90 119 / 0.3); }

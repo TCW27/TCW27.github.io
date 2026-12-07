@@ -31,7 +31,7 @@
   }
 
   function buildBoard() {
-    const darkColors = ["blue", "navy"];
+    const darkColors = ["blue", "navy", "deep-steel", "steel", "slate"];
     PORTFOLIO.forEach((item, i) => {
       const color = item.color || "light";
       const card = el("article", "tile " + color + (darkColors.includes(color) ? " dark" : ""));
@@ -41,7 +41,7 @@
 
       const top = el("div", "top");
       top.appendChild(el("p", "where", whereLine(item)));
-      top.appendChild(el("span", "status " + (item.status === "Built" ? "built" : "open"), item.status));
+      top.appendChild(el("span", "status " + (item.status === "Ongoing" ? "open" : "built"), item.status));
       card.appendChild(top);
 
       const h2 = el("h2", "", item.title);
