@@ -361,11 +361,38 @@
   }
   function fit() {
     document.body.classList.remove("compact");
-    if (!oneScreen.matches) { root.style.fontSize = ""; return; }
+    if (!oneScreen.matches) { root.style.fontSize = ""; placePortrait(); return; }
     if (search(9, 26) < 12.5) {
       document.body.classList.add("compact");
       search(9, 26);
     }
+    placePortrait();
+  }
+
+  // Use the largest portrait that fits in the info card's empty corner without covering any text; hide it if none fits.
+  function placePortrait() {
+    const img = document.querySelector(".headshot");
+    if (!img) return;
+    img.classList.remove("is-hidden");
+    img.style.width = img.style.height = "";
+    if (!oneScreen.matches) return;
+    const card = img.closest(".title-tile");
+    const texts = Array.from(card.querySelectorAll("h1, p, li"));
+    const overlaps = () => {
+      const r = img.getBoundingClientRect();
+      return texts.some((t) => {
+        // Measure the text itself, not the full width of its block.
+        const range = document.createRange();
+        range.selectNodeContents(t);
+        return Array.from(range.getClientRects()).some((q) =>
+          q.right > r.left - 6 && q.left < r.right + 6 && q.bottom > r.top - 6 && q.top < r.bottom + 6);
+      });
+    };
+    for (const size of [6.4, 5.6, 4.8, 4]) {
+      img.style.width = img.style.height = size + "rem";
+      if (!overlaps()) return;
+    }
+    img.classList.add("is-hidden");
   }
   let timer = null;
   window.addEventListener("resize", () => {
