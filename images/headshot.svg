@@ -1,45 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Illustrated portrait of Tallon Cummings-Watson">
-  <defs><clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath></defs>
-  <g clip-path="url(#c)">
-    <circle cx="100" cy="100" r="100" fill="#5d7799"/>
-    <circle cx="100" cy="100" r="80" fill="#6b85a6"/>
-    <g transform="translate(100 110) scale(1.12) translate(-100 -100)">
-      <!-- suit -->
-      <path d="M10 210c4-40 36-62 90-64c54 2 86 24 90 64z" fill="#1b263b"/>
-      <!-- shirt -->
-      <path d="M81 142l19 33 19-33-9-6-10 12-10-12z" fill="#f4f6f8"/>
-      <!-- lapels -->
-      <path d="M81 142l16 52-31-36z" fill="#27375a"/>
-      <path d="M119 142l-16 52 31-36z" fill="#27375a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Line drawing of Tallon Cummings-Watson">
+  <defs><clipPath id="c"><circle cx="32" cy="32" r="29.2"/></clipPath></defs>
+  <g fill="none" stroke="#e0e1dd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="32" r="30"/>
+    <g clip-path="url(#c)">
+    <g transform="translate(32 33.5) scale(1.12) translate(-32 -32)">
+      <!-- suit shoulders -->
+      <path d="M11 64c.5-9.5 6.5-15 16-16.6M53 64c-.5-9.5-6.5-15-16-16.6"/>
+      <!-- collar and lapels -->
+      <path d="M27.4 46.6l4.6 5.4 4.6-5.4"/>
+      <path d="M27.4 46.6l-2.6 3.4 5 11M36.6 46.6l2.6 3.4-5 11"/>
       <!-- tie -->
-      <path d="M95.5 151h9l-2 9h-5z" fill="#0d1b2a"/>
-      <path d="M97.5 160h5l6 44h-17z" fill="#152640"/>
+      <path d="M30.7 52.6h2.6l-.5 1.9h-1.6z"/>
+      <path d="M31.2 54.5l-1 6.5 1.8 1.6 1.8-1.6-1-6.5"/>
+      <!-- pocket square -->
+      <path d="M41 54.5h4"/>
       <!-- neck -->
-      <path d="M88 114h24v26l-12 9-12-9z" fill="#e6ae94"/>
-      <!-- ears -->
-      <ellipse cx="70.5" cy="95" rx="5.5" ry="9" fill="#efbb9f"/>
-      <ellipse cx="129.5" cy="95" rx="5.5" ry="9" fill="#efbb9f"/>
-      <!-- face: full cheeks, rounded jaw -->
-      <path d="M70 88c0-25 13-37 30-37s30 12 30 37c0 26-14 42-30 42s-30-16-30-42z" fill="#f4c8ad"/>
-      <!-- hair: short sides, swept-up textured front -->
-      <path d="M68.5 90c-5-30 10-50 33-52c11-1 19 1 25 6c8 7 10 22 7 44c-2-12-6-19-12-22c-10 2-24 1-36-4c-8 6-13 15-17 28z" fill="#93714f"/>
-      <path d="M76 56c4-14 18-22 33-21c12 1 20 8 21 18c-8-8-20-10-31-8c-9 2-17 6-23 11z" fill="#b08d69"/>
-      <path d="M90 41c6-3 13-4 20-2M100 38c7 0 13 3 17 7" stroke="#c4a27c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-      <!-- brows (light) -->
-      <path d="M81 84c6-3 11-3 16-1" stroke="#8b6a4e" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-      <path d="M103 83c5-2 10-2 16 1" stroke="#8b6a4e" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-      <!-- eyes -->
-      <ellipse cx="89.5" cy="93" rx="3" ry="2.7" fill="#24303f"/>
-      <ellipse cx="110.5" cy="93" rx="3" ry="2.7" fill="#24303f"/>
-      <circle cx="90.4" cy="92.1" r=".8" fill="#fff"/>
-      <circle cx="111.4" cy="92.1" r=".8" fill="#fff"/>
-      <!-- nose -->
-      <path d="M100 95c-2 6-3 9-1 11c2 1 4 0 5-1" stroke="#d39a80" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-      <!-- cheeks -->
-      <circle cx="80.5" cy="106" r="6" fill="#ee9f8e" opacity=".5"/>
-      <circle cx="119.5" cy="106" r="6" fill="#ee9f8e" opacity=".5"/>
-      <!-- smile -->
-      <path d="M86.5 112c8 8 19 8 27 0" stroke="#b0675a" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M28.4 42.6v4M35.6 42.6v4"/>
+    <!-- head -->
+    <path d="M22 28.5c0-8 4.4-12 10-12s10 4 10 12c0 9-4.6 14.6-10 14.6S22 37.5 22 28.5z"/>
+    <!-- ears -->
+    <path d="M22.1 28.3c-2.1-.2-2.7 4.6.3 5.2M41.9 28.3c2.1-.2 2.7 4.6-.3 5.2"/>
+    <!-- hair: short sides, swept-up front -->
+    <path d="M21.7 29.4c-1.8-9.2 2.6-16 10.3-16.6c7.8-.6 12.4 4.4 10.4 16.4"/>
+    <path d="M23.4 22.6c2.2-5.8 7.6-8.6 13.4-7.4"/>
+    <path d="M27.6 18.4c3-2.6 7.4-3.2 11-1.4"/>
+    <path d="M31.4 14.2c2.8-.6 5.6 0 7.4 1.6"/>
+    <!-- brows -->
+    <path d="M26.4 26.3c1.5-.8 3.1-.8 4.6 0M33 26.3c1.5-.8 3.1-.8 4.6 0"/>
+    <!-- eyes -->
+    <path d="M28.6 29.6h.1M35.3 29.6h.1" stroke-width="2.4"/>
+    <!-- nose -->
+    <path d="M32.1 31c-.6 2-.8 3.1.4 3.6"/>
+    <!-- smile -->
+    <path d="M28.6 37c2 1.8 4.8 1.8 6.8 0"/>
+    </g>
     </g>
   </g>
 </svg>
