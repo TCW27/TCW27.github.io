@@ -16,17 +16,6 @@ const TEAM_PROFILES = {
     requirements: "Open to all majors.",
     timeCommitment: "2–3 hours a week",
     recruitmentInfo: "Spring 2027 recruitment: applications open Monday, January 25 and are due Saturday, February 6 at 11:59 PM. Come to an info night to meet members first. Interviews are invite only.",
-    recruitment: [
-      { label: "Applications open", date: "2027-01-25T09:00:00-05:00", allDay: true },
-      { label: "Student Org Night", date: "2027-01-26T17:00:00-05:00", end: "2027-01-26T21:00:00-05:00", location: "Location TBD" },
-      { label: "CoB Student Org Fair", date: "2027-01-27T12:00:00-05:00", allDay: true, location: "Location TBD" },
-      { label: "Info Night #1", date: "2027-01-28T19:00:00-05:00", location: "Room TBD" },
-      { label: "Info Night #2", date: "2027-02-02T19:00:00-05:00", location: "Room TBD" },
-      { label: "Interactive Event #3", date: "2027-02-04T19:00:00-05:00", location: "Room TBD" },
-      { label: "Applications due", date: "2027-02-06T23:59:00-05:00" },
-      { label: "Interviews", date: "2027-02-12T08:30:00-05:00", end: "2027-02-12T19:00:00-05:00", location: "Location TBD", note: "Invite only" },
-      { label: "Decisions announced", date: "2027-02-15T09:00:00-05:00", allDay: true },
-    ],
     verified: true,
   },
   "madison-networking-group": {
