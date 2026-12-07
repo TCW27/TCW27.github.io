@@ -39,7 +39,7 @@ const TEAM_PROFILES = {
   "alpha-phi": {
     name: "Alpha Phi (Theta Iota)",
     council: "Panhellenic Council",
-    about: "A sorority in JMU's Panhellenic Council, at JMU since 1990, with about 250 members committed to sisterhood and service.",
+    about: "A sorority in JMU's Panhellenic Council, at JMU since 1990, with more than 200 members committed to sisterhood and service.",
     mission: "Sisterhood, Generosity, Innovation, and Character.",
     dayToDay: "Sisterhood events and philanthropy supporting cardiac care and research.",
     requirements: "Membership is through Panhellenic recruitment.",
@@ -138,6 +138,8 @@ const TEAM_CONTACTS = {
   "kappa-alpha-theta": ["Claire Elliot", "kaoetarhopresident@gmail.com", "Chapter president"],
   "sigma-kappa": ["Charlotte Fiore", "charmf15@gmail.com", "Chapter president"],
   "madison-consulting-club": ["Sarah Fila", "filase@dukes.jmu.edu", "President"],
+  "alpha-phi": ["Allie Dulaney", "dulanead@dukes.jmu.edu", "Chapter president"],
+  "basketball-men-s": ["Ben Hall", "hall2bs@dukes.jmu.edu", "President"],
 };
 
 // Intro videos shared by the clubs (Google Drive, shared by link).
@@ -249,7 +251,6 @@ Object.assign(SEED_ORGS.find((o) => o.id === "alpha-phi") || {}, {
   council: "Panhellenic Council",
   established: "1990",
   founded: "1872",
-  members: "About 250",
   requirements: "Join through Panhellenic sorority recruitment, a structured process each fall. If the chapter still has openings afterward, it may hold continuous open bidding events. Register through JMU Fraternity & Sorority Life.",
   timeCommitment: "Weekly chapter meetings, plus a weekly new member meeting during the new member period (no longer than 8 weeks), and sisterhood and philanthropy events",
   recruitmentInfo: "Alpha Phi recruits through Panhellenic formal recruitment each fall. Registration opens over the summer and closes in early September; after that, watch for continuous open bidding. Questions go to Fraternity & Sorority Life at fsl@jmu.edu.",
