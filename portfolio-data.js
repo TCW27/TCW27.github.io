@@ -5,12 +5,13 @@
 //   context (shown after use), status ("Built", "Completed", or "Ongoing"), color (dark: "deep-steel", "steel", "slate"; light: "sky", "mist", "fog"),
 //   summary (40 words max), image (file in images/), imageAlt, link (file in artifacts/),
 //   howMadeLink (file in how-made/), tools, riskAngle (one line on why it matters for tech risk work),
-//   covers (list of { name, desc } shown in the details card).
+//   covers (list of { name, desc } shown in the details card), icon (one of the names in ICONS in script.js).
 // image, link, and howMadeLink are optional. Leave them as "" to hide them.
 
 const PORTFOLIO = [
   {
     id: "meet-the-dukes",
+    icon: "people",
     week: "Fall 2026",
     title: "Meet the Dukes: Virtual Org Fair",
     use: "School",
@@ -35,6 +36,7 @@ const PORTFOLIO = [
   },
   {
     id: "teaching-ai-judgment",
+    icon: "presentation",
     week: "Fall 2026",
     title: "Teaching AI Judgment",
     use: "School",
@@ -59,6 +61,7 @@ const PORTFOLIO = [
   },
   {
     id: "business-runs-on-ai",
+    icon: "lightbulb",
     week: "Fall 2026",
     title: "Business Runs on AI",
     use: "School",
@@ -83,6 +86,7 @@ const PORTFOLIO = [
   },
   {
     id: "scheduled-monitoring-agents",
+    icon: "monitor",
     week: "Fall 2026",
     title: "Scheduled Monitoring Agents",
     use: "CIS 498 AI for Business",
@@ -107,6 +111,7 @@ const PORTFOLIO = [
   },
   {
     id: "cpa-redactor",
+    icon: "redact",
     week: "Fall 2026",
     title: "CPA Document Redactor",
     use: "Client Work",
@@ -131,6 +136,7 @@ const PORTFOLIO = [
   },
   {
     id: "contract-generator",
+    icon: "contract",
     week: "Summer 2026",
     title: "Contract Generator",
     use: "Client Work",

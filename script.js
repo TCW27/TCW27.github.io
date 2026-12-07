@@ -9,6 +9,17 @@
   const body = document.getElementById("dlg-body");
   const closeBtn = document.getElementById("close");
 
+  // Simple line icons drawn for this site (24 x 24, stroke uses the card's text color).
+  const ICONS = {
+    people: '<circle cx="12" cy="8" r="3.2"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="4.8" cy="10" r="2.2"/><path d="M1.5 19c0-2.4 1.5-4.3 3.6-4.7"/><circle cx="19.2" cy="10" r="2.2"/><path d="M22.5 19c0-2.4-1.5-4.3-3.6-4.7"/>',
+    presentation: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12.5l3-3 2.5 2.5L17 7.5"/>',
+    lightbulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/><path d="M12 7.5v3M10.5 9h3"/>',
+    monitor: '<rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M5.5 11h3l1.5-3 3 6 1.5-3h4"/><path d="M9 21h6M12 17v4"/>',
+    redact: '<path d="M6 2.5h8l4 4v15H6z"/><path d="M14 2.5v4h4"/><rect x="8.5" y="9.5" width="7" height="2" rx=".4" fill="currentColor" stroke="none"/><rect x="8.5" y="13.5" width="5" height="2" rx=".4" fill="currentColor" stroke="none"/><path d="M8.5 18.5h7"/>',
+    contract: '<path d="M14 2.5H5v19h7"/><path d="M14 2.5l4 4v5"/><path d="M14 2.5v4h4"/><path d="M8 8.5h4M8 12h6"/><path d="M14.5 21.5l.9-3.4 5.2-5.2 2.5 2.5-5.2 5.2z"/>'
+  };
+
+
   if (typeof PORTFOLIO === "undefined" || !Array.isArray(PORTFOLIO)) {
     const msg = document.createElement("p");
     msg.className = "tile";
@@ -24,6 +35,17 @@
     if (className) node.className = className;
     if (text) node.textContent = text;
     return node;
+  }
+
+  function iconSvg(name) {
+    if (!ICONS[name]) return null;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("class", "card-icon");
+    svg.innerHTML = ICONS[name];
+    return svg;
   }
 
   function whereLine(item) {
@@ -62,7 +84,11 @@
       arrow.setAttribute("aria-hidden", "true");
       btn.appendChild(arrow);
       btn.addEventListener("click", () => openDetails(btn, () => projectCard(item)));
-      card.appendChild(btn);
+      const foot = el("div", "card-foot");
+      foot.appendChild(btn);
+      const icon = iconSvg(item.icon);
+      if (icon) foot.appendChild(icon);
+      card.appendChild(foot);
 
       // The whole card opens its details on click; the button stays the keyboard and screen reader control.
       card.classList.add("clickable");
