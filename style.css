@@ -304,9 +304,23 @@ article.tile.clickable { cursor: pointer; }
 /* Card footer: "View details" on the left, the project's icon on the right */
 .card-foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 0.6rem; }
 .card-foot .more { margin-top: 0; }
-.card-icon { flex: none; width: 2.6rem; height: 2.6rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; color: var(--yinmn-blue); }
+.card-icon { flex: none; width: 3.4rem; height: 3.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; color: var(--yinmn-blue); }
 .tile.dark .card-icon { color: var(--platinum); opacity: 0.6; }
 @media (prefers-reduced-motion: no-preference) {
   .card-icon { transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.2s ease-out; transform-origin: 70% 80%; }
   article.tile:hover .card-icon { transform: translateY(-3px) rotate(-6deg) scale(1.08); opacity: 0.9; }
 }
+
+/* Large project icon under the "How this was made" button in the details pop-up */
+.dlg-icon { display: block; width: 4.5em; height: 4.5em; margin-top: 1.1em; color: var(--yinmn-blue); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+
+/* "How this was made" pop-up: wider, text flows into columns so it fits on one screen */
+dialog.howmade { width: min(86rem, calc(100vw - 3rem)); }
+.hm-lede { margin: 0 0 1em; max-width: 60em; }
+.hm-cols { columns: 3 17em; column-gap: 2.2em; column-rule: 1px solid var(--line); }
+.hm-cols h3 { margin: 0 0 0.35em; font-size: 1.02em; break-after: avoid; }
+.hm-cols * + h3 { margin-top: 0.9em; }
+.hm-cols p { margin: 0 0 0.6em; }
+.hm-cols ul, .hm-cols ol { margin: 0 0 0.6em; padding-left: 1.2em; }
+.hm-cols li { margin: 0.25em 0; break-inside: avoid; }
+@media (max-width: 760px) { .hm-cols { columns: 1; } .dlg-icon { display: none; } }

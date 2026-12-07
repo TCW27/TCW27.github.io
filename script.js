@@ -11,12 +11,18 @@
 
   // Simple line icons drawn for this site (24 x 24, stroke uses the card's text color).
   const ICONS = {
-    people: '<circle cx="12" cy="8" r="3.2"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="4.8" cy="10" r="2.2"/><path d="M1.5 19c0-2.4 1.5-4.3 3.6-4.7"/><circle cx="19.2" cy="10" r="2.2"/><path d="M22.5 19c0-2.4-1.5-4.3-3.6-4.7"/>',
-    presentation: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12.5l3-3 2.5 2.5L17 7.5"/>',
-    lightbulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/><path d="M12 7.5v3M10.5 9h3"/>',
-    monitor: '<rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M5.5 11h3l1.5-3 3 6 1.5-3h4"/><path d="M9 21h6M12 17v4"/>',
-    redact: '<path d="M6 2.5h8l4 4v15H6z"/><path d="M14 2.5v4h4"/><rect x="8.5" y="9.5" width="7" height="2" rx=".4" fill="currentColor" stroke="none"/><rect x="8.5" y="13.5" width="5" height="2" rx=".4" fill="currentColor" stroke="none"/><path d="M8.5 18.5h7"/>',
-    contract: '<path d="M14 2.5H5v19h7"/><path d="M14 2.5l4 4v5"/><path d="M14 2.5v4h4"/><path d="M8 8.5h4M8 12h6"/><path d="M14.5 21.5l.9-3.4 5.2-5.2 2.5 2.5-5.2 5.2z"/>'
+    // Meet the Dukes: an org fair booth with an awning
+    people: '<path d="M3.5 9.5L5 4h14l1.5 5.5"/><path d="M3.5 9.5a2.1 2.1 0 0 0 4.25 0a2.1 2.1 0 0 0 4.25 0a2.1 2.1 0 0 0 4.25 0a2.1 2.1 0 0 0 4.25 0"/><path d="M5 11.5v9h14v-9"/><path d="M9.5 20.5v-4.5h5v4.5"/><path d="M12 4V1.8l2.5 1"/>',
+    // Teaching AI Judgment: a graduation cap
+    presentation: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v4.5c0 1.6 2.7 3.2 6 3.2s6-1.6 6-3.2V11"/><path d="M22 9v5.5"/><circle cx="22" cy="15.8" r=".9" fill="currentColor" stroke="none"/>',
+    // Business Runs on AI: a briefcase with an AI spark
+    lightbulb: '<rect x="2.5" y="8" width="15" height="12" rx="1.5"/><path d="M7 8V6.2A1.5 1.5 0 0 1 8.5 4.7h3A1.5 1.5 0 0 1 13 6.2V8"/><path d="M2.5 13h15M10 12v2"/><path d="M19.5 1.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/>',
+    // Monitoring Agents: an alert bell with signal waves
+    monitor: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 21a2 2 0 0 0 4 0"/><path d="M2.6 8a9.5 9.5 0 0 1 2.7-4.4M21.4 8a9.5 9.5 0 0 0-2.7-4.4"/>',
+    // CPA Redactor: a redacted document with a shield
+    redact: '<path d="M13 21.5H5v-19h8.5l3.5 3.5v4"/><path d="M13.5 2.5V6H17"/><rect x="7.5" y="9" width="6.5" height="2" rx=".4" fill="currentColor" stroke="none"/><rect x="7.5" y="13" width="4.5" height="2" rx=".4" fill="currentColor" stroke="none"/><path d="M18.3 12.5l3.7 1.4v2.8c0 2.3-1.6 4-3.7 5-2.1-1-3.7-2.7-3.7-5v-2.8z"/>',
+    // Contract Generator: a spreadsheet that becomes a document
+    contract: '<rect x="2" y="2.5" width="10" height="9" rx="1"/><path d="M2 5.5h10M2 8.5h10M5.5 2.5v9"/><path d="M14 11.5h5.5l2.5 2.5v7.5h-8z"/><path d="M16 16.5h4M16 19h4"/><path d="M6.5 11.5v4.8a1.5 1.5 0 0 0 1.5 1.5h3.5"/><path d="M10 16l2 1.8-2 1.8"/>'
   };
 
 
@@ -37,13 +43,13 @@
     return node;
   }
 
-  function iconSvg(name) {
+  function iconSvg(name, className) {
     if (!ICONS[name]) return null;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
-    svg.setAttribute("class", "card-icon");
+    svg.setAttribute("class", className || "card-icon");
     svg.innerHTML = ICONS[name];
     return svg;
   }
@@ -166,23 +172,41 @@
       main.appendChild(tools);
     }
 
-    if (item.link || item.howMadeLink) {
+    if (item.howMadeLink) {
       const links = el("div", "links");
-      if (item.link) {
-        const a = el("a", "", "View artifact");
-        a.href = item.link;
-        links.appendChild(a);
-      }
-      if (item.howMadeLink) {
-        const b = el("a", item.link ? "secondary" : "", "How this was made");
-        b.href = item.howMadeLink;
-        links.appendChild(b);
-      }
+      const b = el("a", "", "How this was made");
+      b.href = item.howMadeLink;
+      b.setAttribute("aria-haspopup", "dialog");
+      // Opens as a second pop-up on top of this one; the link still works as a normal page without JavaScript.
+      b.addEventListener("click", (ev) => {
+        if (typeof HOW_MADE === "undefined" || !HOW_MADE[item.id]) return;
+        ev.preventDefault();
+        howMade.open(b, () => howMadeCard(item));
+      });
+      links.appendChild(b);
       main.appendChild(links);
     }
+
+    const bigIcon = iconSvg(item.icon, "dlg-icon");
+    if (bigIcon) main.appendChild(bigIcon);
     if (!item.link && item.use === "Client Work") {
       main.appendChild(el("p", "note", "Client work: the files stay with the firm, so this card describes the build instead of linking to it."));
     }
+    return frag;
+  }
+
+  // Contents of the "How this was made" pop-up. HOW_MADE holds this site's own static page content.
+  function howMadeCard(item) {
+    const hm = HOW_MADE[item.id];
+    const frag = document.createDocumentFragment();
+    frag.appendChild(el("p", "where", "How this was made \u00b7 " + whereLine(item)));
+    const h2 = el("h2", "", item.title);
+    h2.id = "hm-title";
+    frag.appendChild(h2);
+    if (hm.lede) frag.appendChild(el("p", "hm-lede", hm.lede));
+    const cols = el("div", "hm-cols");
+    cols.innerHTML = hm.html;
+    frag.appendChild(cols);
     return frag;
   }
 
@@ -196,96 +220,110 @@
     return frag;
   }
 
-  // ---- Details dialog that pops out of the button that opened it ----
+  // ---- Pop-ups that grow out of the button that opened them ----
+  // One factory drives both the project details card and the "How this was made" card stacked on top of it.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const POP = "cubic-bezier(0.3, 1.25, 0.5, 1)";
-  let opener = null;
-  let anim = null;
 
-  // Transform that shrinks the open card onto the button's box.
-  function toButton(btn) {
-    const b = btn.getBoundingClientRect();
-    const p = dlg.getBoundingClientRect();
-    if (!b.width || !p.width) return null;
-    const dx = (b.left + b.width / 2) - (p.left + p.width / 2);
-    const dy = (b.top + b.height / 2) - (p.top + p.height / 2);
-    const sx = Math.max(b.width / p.width, 0.02);
-    const sy = Math.max(b.height / p.height, 0.02);
-    return "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")";
-  }
+  function makePopup(dialog, content, closeButton, partsSelector) {
+    let opener = null;
+    let anim = null;
 
-  // Shrink the card's text until everything fits on screen, so nobody has to scroll.
-  function fitPanel() {
-    dlg.style.fontSize = "";
-    dlg.classList.remove("scrolls");
-    let size = parseFloat(getComputedStyle(dlg).fontSize);
-    while (dlg.scrollHeight > dlg.clientHeight + 1 && size > 12) {
-      size -= 0.5;
-      dlg.style.fontSize = size + "px";
+    // Transform that shrinks the open card onto the button's box.
+    function toButton(btn) {
+      const b = btn.getBoundingClientRect();
+      const p = dialog.getBoundingClientRect();
+      if (!b.width || !p.width) return null;
+      const dx = (b.left + b.width / 2) - (p.left + p.width / 2);
+      const dy = (b.top + b.height / 2) - (p.top + p.height / 2);
+      const sx = Math.max(b.width / p.width, 0.02);
+      const sy = Math.max(b.height / p.height, 0.02);
+      return "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")";
     }
-    // Last resort on very small screens: allow scrolling rather than unreadable text.
-    if (dlg.scrollHeight > dlg.clientHeight + 1) dlg.classList.add("scrolls");
-  }
 
-  function openDetails(btn, build) {
-    if (anim) { anim.cancel(); anim = null; }
-    if (dlg.open) dlg.close();
-    body.replaceChildren(build());
-    opener = btn;
-    dlg.classList.remove("closing");
-    dlg.showModal();
-    fitPanel();
-    dlg.scrollTop = 0;
-    closeBtn.focus();
-    if (!dlg.animate) return;
-    if (reduce.matches) {
-      anim = dlg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
-      return;
+    // Shrink the card's text until everything fits on screen, so nobody has to scroll.
+    function fit() {
+      dialog.style.fontSize = "";
+      dialog.classList.remove("scrolls");
+      let size = parseFloat(getComputedStyle(dialog).fontSize);
+      while (dialog.scrollHeight > dialog.clientHeight + 1 && size > 12) {
+        size -= 0.5;
+        dialog.style.fontSize = size + "px";
+      }
+      // Last resort on very small screens: allow scrolling rather than unreadable text.
+      if (dialog.scrollHeight > dialog.clientHeight + 1) dialog.classList.add("scrolls");
     }
-    const from = toButton(btn);
-    if (!from) return;
-    anim = dlg.animate(
-      [{ transform: from, opacity: 0.6, borderRadius: "3px" }, { transform: "none", opacity: 1, borderRadius: "8px" }],
-      { duration: 420, easing: POP }
-    );
-    // Content arrives in reading order just after the card lands.
-    const parts = body.querySelectorAll(".where, h2, .dlg-main > *, .dlg-side .label, .full li");
-    parts.forEach((node, i) => {
-      node.animate(
-        [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
-        { duration: 260, delay: 140 + i * 28, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "backwards" }
+
+    function open(btn, build) {
+      if (anim) { anim.cancel(); anim = null; }
+      if (dialog.open) dialog.close();
+      content.replaceChildren(build());
+      opener = btn;
+      dialog.classList.remove("closing");
+      dialog.showModal();
+      fit();
+      dialog.scrollTop = 0;
+      closeButton.focus();
+      if (!dialog.animate) return;
+      if (reduce.matches) {
+        anim = dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+        return;
+      }
+      const from = toButton(btn);
+      if (!from) return;
+      anim = dialog.animate(
+        [{ transform: from, opacity: 0.6, borderRadius: "3px" }, { transform: "none", opacity: 1, borderRadius: "8px" }],
+        { duration: 420, easing: POP }
       );
+      // Content arrives in reading order just after the card lands.
+      content.querySelectorAll(partsSelector).forEach((node, i) => {
+        node.animate(
+          [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+          { duration: 260, delay: 140 + Math.min(i, 16) * 28, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "backwards" }
+        );
+      });
+      closeButton.animate([{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "none" }], { duration: 220, delay: 200, easing: "ease-out", fill: "backwards" });
+    }
+
+    function finishClose() {
+      dialog.close();
+      dialog.classList.remove("closing");
+      if (anim) { anim.cancel(); anim = null; }
+      if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+    }
+
+    function close() {
+      if (!dialog.open || dialog.classList.contains("closing")) return;
+      if (anim) { anim.cancel(); anim = null; }
+      if (!dialog.animate) { finishClose(); return; }
+      dialog.classList.add("closing");
+      const to = !reduce.matches && opener ? toButton(opener) : null;
+      anim = to
+        ? dialog.animate([{ transform: "none", opacity: 1 }, { transform: to, opacity: 0 }], { duration: 230, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" })
+        : dialog.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" });
+      anim.onfinish = finishClose;
+    }
+
+    closeButton.addEventListener("click", close);
+    dialog.addEventListener("cancel", (ev) => { ev.preventDefault(); close(); });
+    dialog.addEventListener("close", () => { dialog.classList.remove("closing"); });
+    dialog.addEventListener("click", (ev) => {
+      if (ev.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) close();
     });
-    closeBtn.animate([{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "none" }], { duration: 220, delay: 200, easing: "ease-out", fill: "backwards" });
+
+    return { open, close, fit, isOpen: () => dialog.open };
   }
 
-  function finishClose() {
-    dlg.close();
-    dlg.classList.remove("closing");
-    if (anim) { anim.cancel(); anim = null; }
-    if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
-  }
-
-  function closeDetails() {
-    if (!dlg.open || dlg.classList.contains("closing")) return;
-    if (anim) { anim.cancel(); anim = null; }
-    if (!dlg.animate) { finishClose(); return; }
-    dlg.classList.add("closing");
-    const to = !reduce.matches && opener ? toButton(opener) : null;
-    anim = to
-      ? dlg.animate([{ transform: "none", opacity: 1 }, { transform: to, opacity: 0 }], { duration: 230, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" })
-      : dlg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" });
-    anim.onfinish = finishClose;
-  }
-
-  closeBtn.addEventListener("click", closeDetails);
-  dlg.addEventListener("cancel", (ev) => { ev.preventDefault(); closeDetails(); });
-  dlg.addEventListener("close", () => { dlg.classList.remove("closing"); });
-  dlg.addEventListener("click", (ev) => {
-    if (ev.target !== dlg) return;
-    const r = dlg.getBoundingClientRect();
-    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) closeDetails();
-  });
+  const details = makePopup(dlg, body, closeBtn, ".where, h2, .dlg-main > *, .dlg-side .label, .full li");
+  const howMade = makePopup(
+    document.getElementById("howmade"),
+    document.getElementById("hm-body"),
+    document.getElementById("hm-close"),
+    ".where, h2, .hm-lede, .hm-cols > *"
+  );
+  function openDetails(btn, build) { details.open(btn, build); }
 
   // ---- Fit the board to one landscape screen ----
   // Finds the largest root font size at which every tile's content fits and the page
@@ -330,7 +368,7 @@
   let timer = null;
   window.addEventListener("resize", () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { fit(); if (dlg.open) fitPanel(); }, 80);
+    timer = setTimeout(() => { fit(); if (details.isOpen()) details.fit(); if (howMade.isOpen()) howMade.fit(); }, 80);
   });
   fit();
 }
