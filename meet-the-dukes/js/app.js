@@ -55,12 +55,22 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmtDate = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  const fmtDay = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  const TZ = "America/New_York"; // every event is at JMU, so always show Eastern time
+  const fmtDate = (iso) => new Date(iso).toLocaleString(undefined, { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const fmtDay = (iso) => new Date(iso).toLocaleDateString(undefined, { timeZone: TZ, month: "long", day: "numeric" });
+  const easternDay = (d) => { const [m, dd, y] = d.toLocaleDateString("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).split("/"); return Date.UTC(+y, +m - 1, +dd); };
   const daysUntil = (iso) => {
     const d = new Date(iso);
-    const diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+    const diff = Math.round((easternDay(d) - easternDay(new Date())) / 86400000);
     return d < new Date() ? Math.min(-1, diff) : diff;
+  };
+  // A recruitment step's time: all-day dates show no clock time; a set end time shows as a range.
+  const recWhen = (r) => {
+    const d = new Date(r.date);
+    const day = d.toLocaleDateString(undefined, { timeZone: TZ, weekday: "short", month: "short", day: "numeric" });
+    if (r.allDay) return day;
+    const t = (x) => x.toLocaleTimeString(undefined, { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+    return r.end ? `${day}, ${t(d)} – ${t(new Date(r.end))}` : `${day}, ${t(d)}`;
   };
   const inDays = (n) => (n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`);
   const orgById = (id) => BY_ID.get(id);
@@ -73,11 +83,11 @@
            : `<span class="${cls} logo-fallback" aria-hidden="true">${initials(o.name)}</span>`;
   const eventWhen = (e) => {
     const s = new Date(e.date), en = new Date(evEnd(e));
-    const time = (d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-    if (s.toDateString() === en.toDateString()) {
-      return `${s.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}, ${time(s)}${e.end ? ` – ${time(en)}` : ""}`;
+    const time = (d) => d.toLocaleTimeString(undefined, { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+    if (easternDay(s) === easternDay(en)) {
+      return `${s.toLocaleDateString(undefined, { timeZone: TZ, weekday: "long", month: "long", day: "numeric" })}, ${time(s)}${e.end ? ` – ${time(en)}` : ""}`;
     }
-    return `Ongoing through ${en.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}`;
+    return `Ongoing through ${en.toLocaleDateString(undefined, { timeZone: TZ, weekday: "long", month: "long", day: "numeric" })}`;
   };
   const isFav = (type, id) => state.favorites[type].includes(id);
   const toggleFav = (type, id) => {
@@ -478,7 +488,8 @@
               ${o.recruitment.length ? `<ul class="timeline">
                 ${o.recruitment.slice().sort((a, b) => new Date(a.date) - new Date(b.date)).map((r, i) => {
                   const d = daysUntil(r.date);
-                  return `<li class="${d < 0 ? "past" : ""}"><strong>${esc(r.label)}</strong><span>${fmtDate(r.date)} · ${d >= 0 ? inDays(d) : "passed"}</span>
+                  return `<li class="${d < 0 ? "past" : ""}"><strong>${esc(r.label)}</strong><span>${recWhen(r)} · ${d >= 0 ? inDays(d) : "passed"}</span>
+                    ${r.location || r.note ? `<span class="rec-meta">${[r.location, r.note].filter(Boolean).map(esc).join(" · ")}</span>` : ""}
                     ${d >= 0 ? `<button type="button" class="linkbtn small" data-ics-rec="${esc(o.id)}|${i}">Add to calendar</button>` : ""}</li>`;
                 }).join("")}
               </ul>` : o.recruitmentInfo ? "" : `<p class="empty">Recruitment dates haven't been posted yet. Save this organization and check back.</p>`}
@@ -686,11 +697,11 @@
   function eventItem(e, showHost = true) {
     const o = e.orgId ? orgById(e.orgId) : null;
     const d = new Date(e.date);
-    const multi = new Date(e.date).toDateString() !== new Date(evEnd(e)).toDateString();
+    const multi = easternDay(new Date(e.date)) !== easternDay(new Date(evEnd(e)));
     const shown = multi && daysUntil(e.date) < 0 ? new Date() : d;
     return `
       <li class="event">
-        <div class="event-date"><span>${shown.toLocaleString(undefined, { month: "short" })}</span><strong>${shown.getDate()}</strong></div>
+        <div class="event-date"><span>${shown.toLocaleString(undefined, { timeZone: TZ, month: "short" })}</span><strong>${shown.toLocaleString(undefined, { timeZone: TZ, day: "numeric" })}</strong></div>
         <div class="event-body">
           <span class="etype">${esc(e.type || "Meet the Org")}</span>
           <h3>${esc(e.title)}</h3>
@@ -1146,7 +1157,7 @@
       const [oid, i] = t.dataset.icsRec.split("|");
       const o = orgById(oid);
       const r = o.recruitment.slice().sort((a, b) => new Date(a.date) - new Date(b.date))[+i];
-      downloadIcs({ id: `${oid}-${i}`, title: `${o.name}: ${r.label}`, date: r.date, location: "", description: o.recruitmentInfo || "" });
+      downloadIcs({ id: `${oid}-${i}`, title: `${o.name}: ${r.label}`, date: r.date, end: r.end, location: r.location || "", description: [r.note, o.recruitmentInfo].filter(Boolean).join(" ") });
       return;
     }
     if (t.dataset.icsRem) { const r = getReminders()[+t.dataset.icsRem]; if (r) downloadIcs(r.ics); return; }

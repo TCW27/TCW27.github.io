@@ -523,3 +523,4 @@ td .pill { background: var(--gold-band); color: var(--purple-deep); }
 }
 .org { isolation: isolate; }
 .video video.portrait { aspect-ratio: 9 / 16; max-height: 560px; width: auto; max-width: 100%; margin: 0 auto; }
+.timeline .rec-meta { color: var(--muted); font-size: .82rem; font-style: italic; }

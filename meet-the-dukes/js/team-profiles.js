@@ -15,7 +15,18 @@ const TEAM_PROFILES = {
     dayToDay: "Weekly meetings developing professional skills and networking.",
     requirements: "Open to all majors.",
     timeCommitment: "2–3 hours a week",
-    recruitmentInfo: "Recruits in the spring. Check the club's Instagram for details.",
+    recruitmentInfo: "Spring 2027 recruitment: applications open Monday, January 25 and are due Saturday, February 6 at 11:59 PM. Come to an info night to meet members first. Interviews are invite only.",
+    recruitment: [
+      { label: "Applications open", date: "2027-01-25T09:00:00-05:00", allDay: true },
+      { label: "Student Org Night", date: "2027-01-26T17:00:00-05:00", end: "2027-01-26T21:00:00-05:00", location: "Location TBD" },
+      { label: "CoB Student Org Fair", date: "2027-01-27T12:00:00-05:00", allDay: true, location: "Location TBD" },
+      { label: "Info Night #1", date: "2027-01-28T19:00:00-05:00", location: "Room TBD" },
+      { label: "Info Night #2", date: "2027-02-02T19:00:00-05:00", location: "Room TBD" },
+      { label: "Interactive Event #3", date: "2027-02-04T19:00:00-05:00", location: "Room TBD" },
+      { label: "Applications due", date: "2027-02-06T23:59:00-05:00" },
+      { label: "Interviews", date: "2027-02-12T08:30:00-05:00", end: "2027-02-12T19:00:00-05:00", location: "Location TBD", note: "Invite only" },
+      { label: "Decisions announced", date: "2027-02-15T09:00:00-05:00", allDay: true },
+    ],
     verified: true,
   },
   "madison-networking-group": {
@@ -138,7 +149,7 @@ const TEAM_CONTACTS = {
   "sigma-alpha-epsilon": ["Mason Vacca", "masonvacca8@gmail.com", "Chapter president"],
   "kappa-alpha-theta": ["Claire Elliot", "kaoetarhopresident@gmail.com", "Chapter president"],
   "sigma-kappa": ["Charlotte Fiore", "charmf15@gmail.com", "Chapter president"],
-  "madison-consulting-club": ["Sarah Fila", "filase@dukes.jmu.edu", "Club contact"],
+  "madison-consulting-club": ["Sarah Fila", "filase@dukes.jmu.edu", "President"],
 };
 
 // Intro videos shared by the clubs (Google Drive, shared by link).
@@ -163,3 +174,22 @@ SEED_ORGS.forEach((o) => {
   }
   if (TEAM_VIDEOS[o.id]) o.videoUrl = TEAM_VIDEOS[o.id];
 });
+
+// Madison Consulting Club spring 2027 recruitment events (from the club's recruitment timeline).
+SEED_EVENTS.push(
+  { id: "mcc-27-org-night", type: "Meet the Org", orgId: "madison-consulting-club", title: "Madison Consulting Club at Student Org Night",
+    date: "2027-01-26T17:00:00-05:00", end: "2027-01-26T21:00:00-05:00", location: "Location to be announced",
+    description: "Find the Madison Consulting Club table at Student Org Night and meet current members." },
+  { id: "mcc-27-cob-fair", type: "Meet the Org", orgId: "madison-consulting-club", title: "Madison Consulting Club at the CoB Student Org Fair",
+    date: "2027-01-27T12:00:00-05:00", location: "Location to be announced",
+    description: "Stop by the club's table at the College of Business Student Org Fair." },
+  { id: "mcc-27-info-1", type: "Recruitment", orgId: "madison-consulting-club", title: "Madison Consulting Club Info Night #1",
+    date: "2027-01-28T19:00:00-05:00", location: "Room to be announced",
+    description: "Learn what the club does, how recruitment works and how to apply." },
+  { id: "mcc-27-info-2", type: "Recruitment", orgId: "madison-consulting-club", title: "Madison Consulting Club Info Night #2",
+    date: "2027-02-02T19:00:00-05:00", location: "Room to be announced",
+    description: "A second chance to meet members and ask about the application." },
+  { id: "mcc-27-interactive", type: "Recruitment", orgId: "madison-consulting-club", title: "Madison Consulting Club Interactive Event #3",
+    date: "2027-02-04T19:00:00-05:00", location: "Room to be announced",
+    description: "A hands-on recruitment event before applications close on February 6." },
+);
