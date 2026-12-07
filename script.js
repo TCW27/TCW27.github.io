@@ -272,7 +272,16 @@
   function fits() {
     const padBottom = parseFloat(getComputedStyle(page).paddingBottom) || 0;
     if (foot.offsetTop + foot.offsetHeight + padBottom > window.innerHeight + 1) return false;
-    return Array.from(document.querySelectorAll(".tile")).every((t) => t.scrollHeight <= t.clientHeight + 1);
+    return Array.from(document.querySelectorAll(".tile")).every((t) => {
+      if (t.scrollHeight > t.clientHeight) return false;
+      // The last item (the "View details" link) must end above the card's bottom padding, so every card has room
+      // for it to sit on the same bottom line.
+      const last = t.lastElementChild;
+      if (!last) return true;
+      const cs = getComputedStyle(t);
+      const inner = t.getBoundingClientRect().bottom - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
+      return last.getBoundingClientRect().bottom <= inner + 0.1;
+    });
   }
   function search(lo, hi) {
     let best = lo;

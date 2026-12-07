@@ -12,7 +12,7 @@ const PORTFOLIO = [
   {
     id: "meet-the-dukes",
     week: "Fall 2026",
-    title: "Meet the Dukes: Virtual Organization Fair Website",
+    title: "Meet the Dukes: Virtual Org Fair",
     use: "School",
     context: "Team project \u00b7 Product Owner",
     status: "Ongoing",

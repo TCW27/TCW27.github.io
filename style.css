@@ -288,3 +288,6 @@ article.tile.clickable { cursor: pointer; }
 .tile.mist { background: #e3e7ec; border-color: rgb(65 90 119 / 0.3); }
 .tile.fog { background: #cbd3dc; border-color: rgb(65 90 119 / 0.35); }
 .tile.sky .covers li, .tile.mist .covers li, .tile.fog .covers li { border-top-color: rgb(65 90 119 / 0.3); }
+
+/* Card contents never compress, so the board sizing leaves room and every "View details" sits on the same bottom line */
+.tile > * { flex-shrink: 0; }
