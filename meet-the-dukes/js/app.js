@@ -384,11 +384,14 @@
   // ---------- Directory & search ----------
   const PAGE = 24;
   const filters = { q: "", category: "", interests: new Set(), sort: "best", limit: PAGE };
+  // Special category: profiles our team has checked with the organization.
+  const VERIFIED = "Verified by our team";
+  const inCategory = (o, c) => !c || (c === VERIFIED ? !!o.verified : o.category === c);
   const POPULAR = ["Greek life", "Club sports", "Business", "Volunteer", "Dance", "Premed", "A cappella", "Gaming"];
 
   function readFilters(params) {
     filters.q = params.get("q") || "";
-    filters.category = CATEGORIES.includes(params.get("c")) ? params.get("c") : "";
+    filters.category = CATEGORIES.includes(params.get("c")) || params.get("c") === VERIFIED ? params.get("c") : "";
     filters.interests = new Set((params.get("i") || "").split("|").filter((i) => INTERESTS.includes(i)));
     filters.sort = params.get("sort") === "az" ? "az" : "best";
   }
@@ -407,8 +410,8 @@
     const byInterest = (x) => !filters.interests.size || x.org.interests.some((i) => filters.interests.has(i));
     const pool = r.results.filter(byInterest);
     const counts = {};
-    pool.forEach((x) => { counts[x.org.category] = (counts[x.org.category] || 0) + 1; });
-    let list = pool.filter((x) => !filters.category || x.org.category === filters.category);
+    pool.forEach((x) => { counts[x.org.category] = (counts[x.org.category] || 0) + 1; if (x.org.verified) counts[VERIFIED] = (counts[VERIFIED] || 0) + 1; });
+    let list = pool.filter((x) => inCategory(x.org, filters.category));
     if (!filters.q || filters.sort === "az") {
       list = list.slice().sort((a, b) => filters.sort === "az" || filters.q
         ? a.org.name.localeCompare(b.org.name)
@@ -473,6 +476,7 @@
 
     $("#cat-list").innerHTML =
       `<li><button type="button" data-category="" class="${filters.category ? "" : "on"}" aria-pressed="${!filters.category}">All <span class="n">${total}</span></button></li>` +
+      `<li class="cat-verified"><button type="button" data-category="${esc(VERIFIED)}" class="${filters.category === VERIFIED ? "on" : ""}" aria-pressed="${filters.category === VERIFIED}" ${counts[VERIFIED] ? "" : "data-empty"}><span><span class="vcheck" aria-hidden="true">✓</span> Verified <span class="sr-only">by our team</span></span> <span class="n">${counts[VERIFIED] || 0}</span></button></li>` +
       CATEGORIES.map((c) => `<li><button type="button" data-category="${esc(c)}" class="${c === filters.category ? "on" : ""}" aria-pressed="${c === filters.category}" ${counts[c] ? "" : "data-empty"}>${esc(c)} <span class="n">${counts[c] || 0}</span></button></li>`).join("");
     $$(".chip[data-interest]").forEach((b) => { const on = filters.interests.has(b.dataset.interest); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     $("#int-count").textContent = filters.interests.size || "";
@@ -545,7 +549,7 @@
     if (q.length < 2 || document.activeElement !== input) { box.hidden = true; input?.setAttribute("aria-expanded", "false"); return; }
     const r = MTDSearch.search(INDEX, q);
     const qn = MTDSearch.norm(q);
-    const cats = CATEGORIES.filter((c) => MTDSearch.norm(c).includes(qn)).slice(0, 2);
+    const cats = [VERIFIED, ...CATEGORIES].filter((c) => MTDSearch.norm(c).includes(qn)).slice(0, 2);
     const items = [
       ...cats.map((c) => ({ kind: "cat", label: c, html: `<span class="sg-kind">Category</span> ${esc(c)}` })),
       ...r.results.slice(0, 6).map((x) => ({ kind: "org", id: x.org.id, html: `${logoImg(x.org, "logo logo-xs")}<span><strong>${MTDSearch.highlight(x.org.name, x.matched, esc)}</strong><small>${esc(x.org.council || x.org.category)}</small></span>` })),
