@@ -944,11 +944,7 @@
         <div><span class="how-n">3</span><h3>Show up</h3><p>Go to a meet-the-org event or email a leader with questions.</p></div>
       </div>
       <div class="section-head"><h2>Contact us</h2></div>
-      <p>Questions about the site, or need your organization's passcode? Email ${TEAM.filter((t) => t.email).map((t) => `<a href="mailto:${esc(t.email)}">${esc(t.name.split(" ")[0])}</a>`).join(" or ")}.</p>
-      <div class="section-head"><h2>The team</h2></div>
-      <div class="team" data-reveal>
-        ${TEAM.map((t) => `<div class="member"><h3>${esc(t.name)}</h3><p class="cat">${esc(t.role)}</p><p>${esc(t.work)}</p>${t.email ? `<p class="meta"><a href="mailto:${esc(t.email)}">${esc(t.email)}</a></p>` : ""}</div>`).join("")}
-      </div>`;
+      <p>Questions about the site, or need your organization's passcode? Email ${TEAM.filter((t) => t.email).map((t) => `<a href="mailto:${esc(t.email)}">${esc(t.name.split(" ")[0])}</a>`).join(" or ")}.</p>`;
   }
 
   function viewIntramurals() {
