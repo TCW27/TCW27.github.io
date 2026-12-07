@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meet the Dukes</title>
+  <meta name="description" content="Discover and connect with JMU clubs, organizations, Greek life and sports teams.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+  <header>
+    <div class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="#/">Meet the Dukes</a>
+        <div id="account" class="account"></div>
+      </div>
+    </div>
+    <nav class="navbar" aria-label="Main">
+      <div class="wrap nav">
+        <a href="#/">Organizations</a>
+        <a href="#/events">Events</a>
+        <a href="#/intramurals">Intramurals</a>
+        <a href="#/favorites">My Favorites <span id="fav-count" class="badge"></span></a>
+        <a href="#/leaders">For Leaders</a>
+        <a href="#/about">About</a>
+      </div>
+    </nav>
+    <div class="banner">
+      <div class="wrap"><h1 id="page-title">Find Your People at JMU</h1></div>
+    </div>
+  </header>
+
+  <div id="reminder-banner" class="reminder-banner" role="status" hidden></div>
+
+  <div class="wrap">
+    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+  </div>
+  <main id="app" class="wrap" tabindex="-1"></main>
+
+  <aside class="contact-strip" aria-label="Questions">
+    <div class="wrap contact-inner">
+      <div>
+        <h2>Questions?</h2>
+        <p>Every organization's events are open to new students, and many profiles list a leader you can email. Lead an organization? <a href="#/leaders">Sign in</a> to update your page. Questions about the site? Email <a href="mailto:cummintg@dukes.jmu.edu">Tallon</a> or <a href="mailto:filase@dukes.jmu.edu">Sarah</a>.</p>
+      </div>
+      <p class="related"><strong>Related</strong> <a href="#/events">Open events</a> <a href="#/intramurals">Intramural sports</a> <a href="#/favorites">My favorites</a></p>
+    </div>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <p class="footer-wordmark">Meet the Dukes</p>
+        <p>A virtual student organization fair for first-year and transfer students.</p>
+      </div>
+      <div>
+        <h2>Discover</h2>
+        <a href="#/">Organizations</a>
+        <a href="#/events">Events</a>
+        <a href="#/intramurals">Intramurals</a>
+      </div>
+      <div>
+        <h2>Leaders</h2>
+        <a href="#/leaders">Leader sign in</a>
+        <a href="#/admin">Site admin</a>
+        <a href="#/about">Meet the team</a>
+      </div>
+      <div>
+        <h2>About</h2>
+        <p>A CIS 454 student project. Not an official JMU site.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="modal" class="modal" aria-label="Details">
+    <button type="button" class="modal-x" id="modal-close" aria-label="Close">×</button>
+    <div id="modal-body"></div>
+  </dialog>
+
+  <script src="js/data.js"></script>
+  <script src="js/orgs-more.js"></script>
+  <script src="js/orgs-directory.js"></script>
+  <script src="js/team-profiles.js"></script>
+  <script src="js/contacts.js"></script>
+  <script src="js/access.js"></script>
+  <script src="js/sha256.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
