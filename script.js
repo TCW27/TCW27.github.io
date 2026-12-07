@@ -203,6 +203,8 @@
     const h2 = el("h2", "", item.title);
     h2.id = "hm-title";
     frag.appendChild(h2);
+    const hmIcon = iconSvg(item.icon, "hm-icon");
+    if (hmIcon) frag.appendChild(hmIcon);
     if (hm.lede) frag.appendChild(el("p", "hm-lede", hm.lede));
     const cols = el("div", "hm-cols");
     cols.innerHTML = hm.html;
