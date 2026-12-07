@@ -58,27 +58,27 @@ const PORTFOLIO = [
     ]
   },
   {
-    id: "brand-voice-skill",
+    id: "meet-the-dukes",
     week: "Fall 2026",
-    title: "Brand Voice Skill and Marketing Guide for CPA Firms",
-    use: "CIS 498 AI for Business",
-    context: "",
-    status: "Built",
+    title: "Meet the Dukes",
+    use: "School",
+    context: "Team project \u00b7 Product Owner",
+    status: "Ongoing",
     color: "tint",
-    summary: "An accounting-mode Claude skill and style guide that capture a CPA firm's brand voice and visual identity, built to be reused by any firm.",
+    summary: "A virtual student org fair website that helps first-year and transfer students find their place at JMU, with all 487 real student organizations. I led the eight-person team as Product Owner.",
     image: "",
     imageAlt: "",
     link: "",
-    howMadeLink: "how-made/brand-voice-skill.html",
-    tools: "Claude, skill-creator",
-    riskAngle: "Shows how to put guardrails on generative AI: the skill drafts, but a professional makes every technical determination.",
+    howMadeLink: "how-made/meet-the-dukes.html",
+    tools: "HTML, CSS, JavaScript, Claude, GitHub",
+    riskAngle: "Access control and data quality built in: each club edits only its own page, and an admin flags outdated listings so 487 profiles stay accurate.",
     covers: [
-      { name: "Building a Claude skill", desc: "Packaged the voice rules and visual identity with skill-creator." },
-      { name: "Marketing guide", desc: "Voice, typography, and colors, with contrast ratios checked in code." },
-      { name: "Rules from real samples", desc: "Three documents the firm actually sent became eleven checkable rules." },
-      { name: "Evidence over description", desc: "Screenshots fixed a color palette that adjectives got wrong." },
-      { name: "Guardrail", desc: "The skill drafts; a professional makes the technical determination." },
-      { name: "Caught invented work", desc: "Caught Claude describing work that never happened." }
+      { name: "Product ownership", desc: "Ran the backlog and sprint reviews; 11 of 14 stories Done by Sprint 2." },
+      { name: "Real data at scale", desc: "Grew from 4 sample profiles to all 487 JMU organizations in 12 categories." },
+      { name: "Forgiving search", desc: "Ranked results that handle typos and nicknames like \"sigep\" and \"premed\"." },
+      { name: "Saves and reminders", desc: "Favorites, a 7-day list, and a banner 3 days before a deadline." },
+      { name: "Leader and admin access", desc: "Clubs edit only their own page by passcode; admins review listings." },
+      { name: "Honest status", desc: "Videos, contacts, and intramurals reported as partly done; $0 budget." }
     ]
   },
   {
