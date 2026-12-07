@@ -73,7 +73,7 @@
 
       board.insertBefore(card, skills);
     });
-    count.textContent = PORTFOLIO.length + " projects";
+    if (count) count.textContent = PORTFOLIO.length + " projects";
 
     // Stagger order for the entrance animation, in reading order.
     document.querySelectorAll(".board > .tile").forEach((t, i) => t.style.setProperty("--i", i));

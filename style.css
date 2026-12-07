@@ -273,3 +273,9 @@ article.tile.clickable { cursor: pointer; }
   .link { transition: color 0.15s ease-out; }
   .link:hover { color: var(--white); }
 }
+
+/* Wide screens: info and skills form a left column; the six projects fill the three columns to the right */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .board > .title-tile { grid-column: 1; grid-row: 1; }
+  .board > #skills { grid-column: 1; grid-row: 2; }
+}
