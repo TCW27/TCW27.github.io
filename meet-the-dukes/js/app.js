@@ -135,6 +135,21 @@
       get: (k) => run("readonly", (st) => st.get(k)),
       put: (k, v) => { urls.delete(k); return run("readwrite", (st) => st.put(v, k)); },
       del: (k) => { urls.delete(k); return run("readwrite", (st) => st.delete(k)); },
+      // A club's photos: a list under "<id>:photos" (older pages saved one photo under "<id>:photo").
+      async photos(id) {
+        const list = await this.get(`${id}:photos`).catch(() => null);
+        if (Array.isArray(list)) return list;
+        const one = await this.get(`${id}:photo`).catch(() => null);
+        return one ? [one] : [];
+      },
+      async photoUrls(id) {
+        const k = `${id}:photos`;
+        if (urls.has(k)) return urls.get(k);
+        const list = (await this.photos(id)).map((b) => URL.createObjectURL(b));
+        urls.set(k, list);
+        return list;
+      },
+      forget(id) { urls.delete(`${id}:photos`); urls.delete(`${id}:photo`); urls.delete(`${id}:video`); },
       async url(k) {
         if (urls.has(k)) return urls.get(k);
         const blob = await this.get(k).catch(() => null);
@@ -145,26 +160,157 @@
     };
   })();
 
-  // What fills the video box, in order: uploaded video, video link, uploaded photo, team photo, logo cover.
+  // What fills the video box, in order: uploaded video, video link, bundled video, photos (as a slideshow), logo cover.
   const coverHtml = (o, note = "Intro video coming soon") =>
     `<div class="cover">${logoImg(o, "logo logo-xl")}<p class="cover-name">${esc(o.name)}</p><p class="cover-note">${esc(note)}</p></div>`;
-  function mediaHtml(o, { videoSrc = "", photoSrc = "", link = o.videoUrl, preview = false } = {}) {
+  function carouselHtml(urls, name) {
+    if (!urls.length) return "";
+    if (urls.length === 1) return `<figure class="profile-photo"><img src="${esc(urls[0])}" alt="${esc(name)}"></figure>`;
+    return `<div class="carousel" data-index="0" tabindex="0" role="region" aria-roledescription="carousel" aria-label="${esc(name)} photos">
+      <div class="car-viewport"><div class="car-track">${urls.map((u, i) => `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${urls.length}"><img src="${esc(u)}" alt="${esc(name)} photo ${i + 1}" draggable="false" ${i ? 'loading="lazy"' : ""}></figure>`).join("")}</div></div>
+      <button type="button" class="car-btn car-prev" aria-label="Previous photo">‹</button>
+      <button type="button" class="car-btn car-next" aria-label="Next photo">›</button>
+      <div class="car-dots">${urls.map((_, i) => `<button type="button" class="car-dot" data-slide="${i}" aria-label="Show photo ${i + 1}" ${i ? "" : 'aria-current="true"'}></button>`).join("")}</div>
+      <span class="car-count" aria-live="polite">1 / ${urls.length}</span>
+    </div>`;
+  }
+  function hasVideo(o, { videoSrc = "", link = o.videoUrl } = {}) { return !!(videoSrc || toEmbed(link) || o.videoFile); }
+  function mediaHtml(o, { videoSrc = "", photos = null, link = o.videoUrl, preview = false } = {}) {
     if (videoSrc) return `<video src="${esc(videoSrc)}" controls preload="metadata" playsinline title="Introduction video for ${esc(o.name)}"></video>`;
     const embed = toEmbed(link);
     if (!embed && o.videoFile) return `<video class="${o.videoShape === "portrait" ? "portrait" : ""}" src="${esc(o.videoFile)}" ${o.videoPoster ? `poster="${esc(o.videoPoster)}"` : ""} controls preload="metadata" playsinline title="Introduction video for ${esc(o.name)}"></video>`;
     if (embed) return `<iframe src="${esc(embed)}" title="Introduction video for ${esc(o.name)}" allow="autoplay; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       ${preview ? "" : `<p class="meta"><a href="${esc(link)}" target="_blank" rel="noopener">Watch on ${videoHost(link)} ↗</a></p>`}`;
-    const photo = photoSrc || o.photo;
-    if (photo) return `<figure class="profile-photo"><img src="${esc(photo)}" alt="${esc(o.name)}"><figcaption>${preview && link ? "That link isn't a YouTube, Vimeo or Google Drive video yet" : "Intro video coming soon"}</figcaption></figure>`;
-    return coverHtml(o, preview ? (link ? "That link isn't a YouTube, Vimeo or Google Drive video yet" : "Add a video or a photo so this space isn't empty") : "Intro video coming soon");
+    const pics = photos && photos.length ? photos : o.photo ? [o.photo] : [];
+    if (pics.length) return carouselHtml(pics, o.name);
+    return coverHtml(o, preview ? (link ? "That link isn't a YouTube, Vimeo or Google Drive video yet" : "Add a video or photos so this space isn't empty") : "Intro video coming soon");
   }
   async function hydrateMedia(o) {
     const slot = $("#media-slot");
-    if (!slot || slot.dataset.org !== o.id || (!o.mediaVideo && !o.mediaPhoto)) return;
+    if (!slot || slot.dataset.org !== o.id || (!o.mediaVideo && !o.mediaPhotos && !o.mediaPhoto)) return;
     const videoSrc = o.mediaVideo ? await Media.url(`${o.id}:video`) : "";
-    const photoSrc = !videoSrc && o.mediaPhoto ? await Media.url(`${o.id}:photo`) : "";
-    if ((videoSrc || photoSrc) && $("#media-slot")?.dataset.org === o.id) $("#media-slot").innerHTML = mediaHtml(o, { videoSrc, photoSrc });
+    const photos = o.mediaPhotos || o.mediaPhoto ? await Media.photoUrls(o.id) : [];
+    if ($("#media-slot")?.dataset.org !== o.id) return;
+    $("#media-slot").innerHTML = mediaHtml(o, { videoSrc, photos });
+    // With a video on top, the photos get their own slideshow underneath.
+    $("#photo-slot").innerHTML = hasVideo(o, { videoSrc }) && photos.length ? carouselHtml(photos, o.name) : "";
+    $$("#media-slot .carousel, #photo-slot .carousel").forEach(setupCarousel);
   }
+
+  // ---------- Slideshow ----------
+  function goSlide(c, i) {
+    const n = c.querySelectorAll(".car-slide").length;
+    i = (i + n) % n;
+    c.dataset.index = i;
+    c.querySelector(".car-track").style.transform = `translateX(${-i * 100}%)`;
+    c.querySelectorAll(".car-dot").forEach((d, k) => (k === i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
+    c.querySelector(".car-count").textContent = `${i + 1} / ${n}`;
+  }
+  function setupCarousel(c) {
+    if (c.dataset.ready) return;
+    c.dataset.ready = "1";
+    let x0 = null;
+    const vp = c.querySelector(".car-viewport");
+    vp.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+    vp.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) goSlide(c, +c.dataset.index + (dx < 0 ? 1 : -1));
+    });
+    c.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); goSlide(c, +c.dataset.index + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); goSlide(c, +c.dataset.index - 1); }
+    });
+  }
+
+  // ---------- Photo cropper ----------
+  // Opens a dialog to position, zoom and rotate a photo. Resolves with a JPEG Blob, or null if skipped.
+  function cropImage(file, { aspect = 16 / 9, outW = 1600, title = "Adjust your photo", step = "" } = {}) {
+    return new Promise((resolve) => {
+      const src = URL.createObjectURL(file);
+      const img = new Image();
+      let done = false;
+      const finish = (v) => {
+        if (done) return;
+        done = true;
+        URL.revokeObjectURL(src);
+        const d = $("#modal");
+        d.removeEventListener("close", onClose);
+        if (d.open) d.close?.();
+        d.removeAttribute("open");
+        resolve(v);
+      };
+      const onClose = () => finish(null);
+      img.onerror = () => { toast("That photo couldn't be opened. Try a JPG or PNG (iPhone HEIC photos may need converting)."); finish(null); };
+      img.onload = () => {
+        modal(`<h2>${esc(title)}</h2>${step ? `<p class="meta">${esc(step)}</p>` : ""}
+          <div class="crop-stage" tabindex="0" style="aspect-ratio:${aspect}" aria-label="Crop area. Drag, or use the arrow keys, to move the photo. Plus and minus zoom.">
+            <img class="crop-img" src="${src}" alt="" draggable="false"><div class="crop-grid" aria-hidden="true"></div>
+          </div>
+          <div class="crop-controls">
+            <label class="crop-zoom"><span>Zoom</span><input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1"></label>
+            <button type="button" class="btn small ghost" id="crop-rotate" aria-label="Rotate 90 degrees">↻ Rotate</button>
+            <button type="button" class="btn small ghost" id="crop-reset">Reset</button>
+          </div>
+          <p class="meta">Drag the photo to choose what shows. ${aspect === 1 ? "It will appear as a square." : "It will appear in a wide frame on your page."}</p>
+          <div class="crop-actions"><button type="button" class="btn ghost" id="crop-cancel">${step ? "Skip this photo" : "Cancel"}</button><button type="button" class="btn" id="crop-ok">Use photo</button></div>`);
+        const d = $("#modal");
+        d.classList.add("modal-wide");
+        d.addEventListener("close", onClose);
+        const stage = $(".crop-stage", d), pic = $(".crop-img", d), zoomEl = $("#crop-zoom", d);
+        const w = img.naturalWidth, h = img.naturalHeight;
+        let rot = 0, zoom = 1, x = 0, y = 0;
+        pic.style.width = w + "px"; pic.style.height = h + "px";
+        const dims = () => {
+          const W = stage.clientWidth, H = stage.clientHeight;
+          const rw = rot % 2 ? h : w, rh = rot % 2 ? w : h;
+          const sc = Math.max(W / rw, H / rh) * zoom;
+          return { W, H, rw, rh, sc };
+        };
+        const draw = () => {
+          const { W, H, rw, rh, sc } = dims();
+          const mx = Math.max(0, (rw * sc - W) / 2), my = Math.max(0, (rh * sc - H) / 2);
+          x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y));
+          pic.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px) rotate(${rot * 90}deg) scale(${sc})`;
+        };
+        const setZoom = (z) => { zoom = Math.min(4, Math.max(1, z)); zoomEl.value = zoom; draw(); };
+        let drag = null;
+        stage.addEventListener("pointerdown", (e) => { drag = { px: e.clientX, py: e.clientY, x, y }; stage.setPointerCapture(e.pointerId); stage.classList.add("dragging"); });
+        stage.addEventListener("pointermove", (e) => { if (!drag) return; x = drag.x + e.clientX - drag.px; y = drag.y + e.clientY - drag.py; draw(); });
+        const end = () => { drag = null; stage.classList.remove("dragging"); };
+        stage.addEventListener("pointerup", end);
+        stage.addEventListener("pointercancel", end);
+        stage.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+        stage.addEventListener("keydown", (e) => {
+          const k = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+          if (k) { e.preventDefault(); x += k[0]; y += k[1]; draw(); }
+          if (e.key === "+" || e.key === "=") setZoom(zoom + 0.1);
+          if (e.key === "-") setZoom(zoom - 0.1);
+        });
+        zoomEl.addEventListener("input", () => setZoom(+zoomEl.value));
+        $("#crop-rotate", d).addEventListener("click", () => { rot = (rot + 1) % 4; x = y = 0; draw(); });
+        $("#crop-reset", d).addEventListener("click", () => { rot = 0; x = y = 0; setZoom(1); });
+        $("#crop-cancel", d).addEventListener("click", () => finish(null));
+        $("#crop-ok", d).addEventListener("click", () => {
+          const { W, sc } = dims();
+          const k = outW / W, outH = Math.round(outW / aspect);
+          const c = document.createElement("canvas");
+          c.width = outW; c.height = outH;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, outW, outH);
+          ctx.translate(outW / 2 + x * k, outH / 2 + y * k);
+          ctx.rotate((rot * Math.PI) / 2);
+          ctx.scale(sc * k, sc * k);
+          ctx.drawImage(img, -w / 2, -h / 2);
+          c.toBlob((b) => finish(b), "image/jpeg", 0.86);
+        });
+        requestAnimationFrame(draw);
+        stage.focus();
+      };
+      img.src = src;
+    });
+  }
+  const blobToDataUrl = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
 
   const blurb = (o) => { const t = o.about || o.mission || ""; return t.length > 160 ? t.slice(0, t.lastIndexOf(" ", 160)) + "…" : t; };
 
@@ -193,6 +339,7 @@
 
   function modal(html) {
     const d = $("#modal");
+    d.classList.remove("modal-wide");
     $("#modal-body").innerHTML = html;
     if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
   }
@@ -480,6 +627,7 @@
 
         <div>
           <div class="video" id="media-slot" data-org="${esc(o.id)}">${mediaHtml(o)}</div>
+          <div id="photo-slot" class="photo-slot"></div>
 
           <div class="tabbox">
             <span class="tab">How to join</span>
@@ -499,7 +647,8 @@
           <div class="tabbox">
             <span class="tab">Events</span>
             <div class="tab-body">
-              ${events.length ? `<ul class="event-list">${events.map((e) => eventItem(e, false)).join("")}</ul>` : `<p class="empty">No recruitment or meet-the-org events posted.</p>`}
+              ${events.length > 2 ? `<p class="meta scroll-hint">${events.length} upcoming events · scroll for more</p>` : ""}
+              ${events.length ? `<ul class="event-list events-scroll" tabindex="0" aria-label="Upcoming events">${events.map((e) => eventItem(e, false)).join("")}</ul>` : `<p class="empty">No recruitment or meet-the-org events posted.</p>`}
             </div>
           </div>
         </div>
@@ -549,7 +698,10 @@
 
   function viewOrgEdit(o) {
     setChrome(`Editing: ${o.name}`, [["Organizations", "#/"], [o.name, `#/org/${encodeURIComponent(o.id)}`], ["Edit"]]);
-    editing = { id: o.id, dirty: false, logo: o.logo || "", org: o, media: { video: undefined, photo: undefined } };
+    editing = { id: o.id, dirty: false, logo: o.logo || "", org: o, media: { video: undefined }, photos: [], photosChanged: false };
+    editing.photosReady = (o.mediaPhotos || o.mediaPhoto ? Media.photos(o.id) : Promise.resolve([])).catch(() => []).then((list) => {
+      if (editing && editing.org === o) { editing.photos = list.slice(); renderPhotoList(); refreshMediaPreview(); }
+    });
     const c = o.contact || {};
     const events = EVENTS.filter((e) => e.orgId === o.id).sort((a, b) => new Date(a.date) - new Date(b.date));
     const field = (name, label, value, opts = {}) => `
@@ -620,10 +772,10 @@
                 <button type="button" class="linkbtn small" id="video-remove" ${o.mediaVideo ? "" : "hidden"}>Remove uploaded video</button>
               </div>
               ${field("videoUrl", "Or paste a video link", o.videoUrl, { type: "url", ph: "YouTube, Vimeo or Google Drive link" })}
-              <p class="ef-label">Cover photo <small>shown when there's no video, so your page never has an empty box</small></p>
+              <p class="ef-label">Photos <small>add up to 10; more than one becomes a slideshow. You can crop each one.</small></p>
+              <ul class="photo-list" id="photo-list" aria-label="Your photos"><li class="meta">Loading photos…</li></ul>
               <div class="media-actions">
-                <label class="btn small ghost file-btn">⬆ Upload a photo<input type="file" accept="image/*" id="photo-file" hidden></label>
-                <button type="button" class="linkbtn small" id="photo-remove" ${o.mediaPhoto ? "" : "hidden"}>Remove photo</button>
+                <label class="btn small ghost file-btn">⬆ Add photos<input type="file" accept="image/*" id="photo-file" multiple hidden></label>
               </div>
             </div>
             <div class="tabbox">
@@ -658,19 +810,29 @@
     if (!editing) return;
     const o = editing.org, m = editing.media;
     const link = $('#page-edit [name="videoUrl"]')?.value.trim() || "";
-    const pick = async (kind) => {
-      if (m[kind] instanceof Blob) return stagedUrl(m[kind]);
-      if (m[kind] === null) return "";
-      return o[kind === "video" ? "mediaVideo" : "mediaPhoto"] ? Media.url(`${o.id}:${kind}`) : "";
-    };
-    const videoSrc = await pick("video");
-    const photoSrc = await pick("photo");
+    const videoSrc = m.video instanceof Blob ? stagedUrl(m.video) : m.video === null ? "" : o.mediaVideo ? await Media.url(`${o.id}:video`) : "";
     if (!editing || editing.org !== o) return;
-    $("#video-preview").innerHTML = mediaHtml(o, { videoSrc, photoSrc, link, preview: true });
+    const photos = editing.photos.map(stagedUrl);
+    $("#video-preview").innerHTML = mediaHtml(o, { videoSrc, photos, link, preview: true });
+    $$("#video-preview .carousel").forEach(setupCarousel);
     $("#video-remove").hidden = !videoSrc;
-    $("#photo-remove").hidden = !photoSrc;
   }
-
+  function renderPhotoList() {
+    const box = $("#photo-list");
+    if (!box || !editing) return;
+    const n = editing.photos.length;
+    box.innerHTML = n ? editing.photos.map((b, i) => `
+      <li class="photo-item">
+        <img src="${esc(stagedUrl(b))}" alt="Photo ${i + 1}">
+        ${i === 0 ? `<span class="photo-badge">Cover</span>` : ""}
+        <div class="photo-tools">
+          <button type="button" data-photo-move="${i}|-1" aria-label="Move photo ${i + 1} earlier" ${i === 0 ? "disabled" : ""}>◀</button>
+          <button type="button" data-photo-crop="${i}" aria-label="Crop photo ${i + 1}">✂</button>
+          <button type="button" data-photo-move="${i}|1" aria-label="Move photo ${i + 1} later" ${i === n - 1 ? "disabled" : ""}>▶</button>
+          <button type="button" data-photo-del="${i}" aria-label="Remove photo ${i + 1}">✕</button>
+        </div>
+      </li>`).join("") : `<li class="meta">No photos yet.</li>`;
+  }
   const recruitRow = (label = "", date = "") => `
     <div class="row recruit-row">
       <input name="rLabel" placeholder="e.g. Interest meeting" value="${esc(label)}" aria-label="What's happening">
@@ -853,7 +1015,7 @@
       ["timeCommitment", "Add the time commitment", !!o.timeCommitment],
       ["contactEmail", "Add a contact email", !!o.contact?.email],
       ["recruitmentInfo", "Explain how to join", !!(o.recruitmentInfo || o.recruitment.length)],
-      ["media", "Add a cover photo", !!(o.mediaPhoto || o.photo || o.mediaVideo || o.videoUrl || o.videoFile)],
+      ["media", "Add photos", !!(o.mediaPhotos || o.mediaPhoto || o.photo)],
       ["videoUrl", "Add an intro video", !!(o.videoUrl || o.mediaVideo || o.videoFile)],
       ["socialUrl", "Link your social media", !!o.social?.url],
     ];
@@ -992,6 +1154,18 @@
     if (route === "") updateResults();
     if (route === "admin" && isAdmin()) updateAdminTable();
     if (route === "org" && !editing && orgById(id)) hydrateMedia(orgById(id));
+    $$(".carousel").forEach(setupCarousel);
+    $$(".events-scroll").forEach((el) => {
+      const update = () => {
+        const more = el.scrollHeight > el.clientHeight + 4;
+        el.classList.toggle("overflowing", more);
+        el.classList.toggle("at-end", el.scrollTop + el.clientHeight >= el.scrollHeight - 4);
+        const hint = el.parentElement.querySelector(".scroll-hint");
+        if (hint) hint.hidden = !more;
+      };
+      el.addEventListener("scroll", update, { passive: true });
+      requestAnimationFrame(update);
+    });
     if (editing) {
       refreshMediaPreview();
       $$("[data-autogrow]").forEach(grow);
@@ -1036,24 +1210,6 @@
   }
 
   function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
-
-  // Shrink an uploaded logo to at most 240px so it fits in browser storage.
-  function readLogo(file) {
-    return new Promise((resolve, reject) => {
-      if (!file.type.startsWith("image/")) return reject(new Error("Please choose an image file."));
-      const img = new Image();
-      img.onload = () => {
-        const s = Math.min(1, 240 / Math.max(img.width, img.height));
-        const c = document.createElement("canvas");
-        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(img.src);
-        resolve(c.toDataURL("image/png"));
-      };
-      img.onerror = () => reject(new Error("That image couldn't be read."));
-      img.src = URL.createObjectURL(file);
-    });
-  }
 
   // ---------- Event handling ----------
   let searchTimer;
@@ -1179,12 +1335,24 @@
     // Editing
     if (t.id === "add-recruit") { $("#recruit-rows").insertAdjacentHTML("beforeend", recruitRow()); $("#recruit-rows .recruit-row:last-child input").focus(); editing.dirty = true; return; }
     if (t.hasAttribute("data-remove-row")) { t.closest(".recruit-row").remove(); editing.dirty = true; return; }
-    if (t.id === "video-remove" || t.id === "photo-remove") {
-      editing.media[t.id === "video-remove" ? "video" : "photo"] = null;
-      editing.dirty = true;
-      refreshMediaPreview();
+    if (t.id === "video-remove") { editing.media.video = null; editing.dirty = true; refreshMediaPreview(); return; }
+    if (t.dataset.photoMove) {
+      const [i, d] = t.dataset.photoMove.split("|").map(Number), p = editing.photos;
+      [p[i], p[i + d]] = [p[i + d], p[i]];
+      editing.photosChanged = editing.dirty = true; renderPhotoList(); refreshMediaPreview(); return;
+    }
+    if (t.dataset.photoDel) {
+      editing.photos.splice(+t.dataset.photoDel, 1);
+      editing.photosChanged = editing.dirty = true; renderPhotoList(); refreshMediaPreview(); return;
+    }
+    if (t.dataset.photoCrop) {
+      const i = +t.dataset.photoCrop;
+      const b = await cropImage(editing.photos[i], { title: "Adjust this photo" });
+      if (b && editing) { editing.photos[i] = b; editing.photosChanged = editing.dirty = true; renderPhotoList(); refreshMediaPreview(); }
       return;
     }
+    if (t.classList.contains("car-prev") || t.classList.contains("car-next")) { const c = t.closest(".carousel"); goSlide(c, +c.dataset.index + (t.classList.contains("car-next") ? 1 : -1)); return; }
+    if (t.dataset.slide) { goSlide(t.closest(".carousel"), +t.dataset.slide); return; }
     if (t.id === "logo-remove") { editing.logo = ""; editing.dirty = true; $("#logo-preview").innerHTML = logoImg({ name: $('#page-edit [name="name"]').value }, "logo logo-lg"); return; }
     if (t.dataset.delEvent) {
       if (!confirm("Remove this event? Students will no longer see it.")) return;
@@ -1236,23 +1404,46 @@
     const t = ev.target;
     if (t.id === "sort") { filters.sort = t.value; updateResults(); return; }
     if (t.id === "admin-show") { adminState.show = t.value; adminState.limit = 50; updateAdminTable(); return; }
-    if ((t.id === "video-file" || t.id === "photo-file") && t.files[0]) {
-      const file = t.files[0], kind = t.id === "video-file" ? "video" : "photo";
-      if (!file.type.startsWith(kind === "video" ? "video/" : "image/")) { toast(`Please choose a ${kind} file.`); return; }
-      if (kind === "video" && file.size > 300 * 1024 * 1024) { toast("That video is over 300 MB. Try a shorter clip, or paste a YouTube or Google Drive link."); return; }
-      if (kind === "photo" && file.size > 15 * 1024 * 1024) { toast("That photo is over 15 MB. Try a smaller one."); return; }
-      editing.media[kind] = file;
+    if (t.id === "video-file" && t.files[0]) {
+      const file = t.files[0];
+      t.value = "";
+      if (!file.type.startsWith("video/")) { toast("Please choose a video file."); return; }
+      if (file.size > 300 * 1024 * 1024) { toast("That video is over 300 MB. Try a shorter clip, or paste a YouTube or Google Drive link."); return; }
+      editing.media.video = file;
       editing.dirty = true;
-      toast(kind === "video" ? "Video ready. Click Save changes to publish it." : "Photo ready. Click Save changes to publish it.");
+      toast("Video ready. Click Save changes to publish it.");
       refreshMediaPreview();
       return;
     }
+    if (t.id === "photo-file" && t.files.length) {
+      const files = [...t.files].filter((f) => f.type.startsWith("image/"));
+      t.value = "";
+      await editing.photosReady;
+      const room = 10 - editing.photos.length;
+      if (room <= 0) { toast("You already have 10 photos. Remove one to add another."); return; }
+      if (files.length > room) toast(`Only ${room} more photo${room === 1 ? "" : "s"} fit, so the rest were skipped.`);
+      const pick = files.slice(0, room);
+      let added = 0;
+      for (let i = 0; i < pick.length; i++) {
+        if (pick[i].size > 25 * 1024 * 1024) { toast(`${pick[i].name} is over 25 MB, so it was skipped.`); continue; }
+        const b = await cropImage(pick[i], { step: pick.length > 1 ? `Photo ${i + 1} of ${pick.length}` : "" });
+        if (!b || !editing) continue;
+        editing.photos.push(b); added++;
+        editing.photosChanged = editing.dirty = true;
+        renderPhotoList(); refreshMediaPreview();
+      }
+      if (added) toast(`${added} photo${added === 1 ? "" : "s"} added. Click Save changes to publish.`);
+      return;
+    }
     if (t.id === "logo-file" && t.files[0]) {
-      try {
-        editing.logo = await readLogo(t.files[0]);
-        editing.dirty = true;
-        $("#logo-preview").innerHTML = `<img class="logo logo-lg" src="${editing.logo}" alt="">`;
-      } catch (e) { toast(e.message); }
+      const file = t.files[0];
+      t.value = "";
+      if (!file.type.startsWith("image/")) { toast("Please choose an image file."); return; }
+      const b = await cropImage(file, { aspect: 1, outW: 320, title: "Adjust your logo" });
+      if (!b || !editing) return;
+      editing.logo = await blobToDataUrl(b);
+      editing.dirty = true;
+      $("#logo-preview").innerHTML = `<img class="logo logo-lg" src="${editing.logo}" alt="">`;
     }
   });
 
@@ -1352,23 +1543,27 @@
       }
       const labels = fd.getAll("rLabel"), dates = fd.getAll("rDate");
       const org = orgById(id), m = editing.media;
-      const mediaFlags = { mediaVideo: !!org.mediaVideo, mediaPhoto: !!org.mediaPhoto };
+      const mediaFlags = { mediaVideo: !!org.mediaVideo, mediaPhotos: org.mediaPhotos || (org.mediaPhoto ? 1 : 0), mediaPhoto: false };
       const saveBtn = f.querySelector('.edit-bar button[type="submit"]');
       saveBtn.disabled = true; saveBtn.textContent = "Saving…";
       try {
-        for (const kind of ["video", "photo"]) {
-          const flag = kind === "video" ? "mediaVideo" : "mediaPhoto";
-          if (m[kind] instanceof Blob) { await Media.put(`${id}:${kind}`, m[kind]); mediaFlags[flag] = true; }
-          else if (m[kind] === null) { await Media.del(`${id}:${kind}`); mediaFlags[flag] = false; }
+        if (m.video instanceof Blob) { await Media.put(`${id}:video`, m.video); mediaFlags.mediaVideo = true; }
+        else if (m.video === null) { await Media.del(`${id}:video`); mediaFlags.mediaVideo = false; }
+        await editing.photosReady;
+        if (editing.photosChanged) {
+          if (editing.photos.length) await Media.put(`${id}:photos`, editing.photos); else await Media.del(`${id}:photos`);
+          await Media.del(`${id}:photo`);
+          mediaFlags.mediaPhotos = editing.photos.length;
         }
+        Media.forget(id);
       } catch (e) {
         saveBtn.disabled = false; saveBtn.textContent = "Save changes";
         $("#edit-errors").innerHTML = `<div class="notice warn"><strong>Your video or photo couldn't be saved.</strong> This browser may be out of storage or blocking it. Try a smaller file, or paste a YouTube or Google Drive link instead.</div>`;
         return;
       }
       state.edits[id] = {
-        ...mediaFlags,
         ...(state.edits[id] || {}),
+        ...mediaFlags,
         name, category: fd.get("category"), interests: fd.getAll("interests"), logo: editing.logo,
         about: val("about"), mission: val("mission"), dayToDay: val("dayToDay"), requirements: val("requirements"),
         timeCommitment: val("timeCommitment"), dues: val("dues"), videoUrl: video, recruitmentInfo: val("recruitmentInfo"),
