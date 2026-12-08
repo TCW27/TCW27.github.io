@@ -25,9 +25,7 @@
       <div>
         <h1>AI Portfolio</h1>
         <p class="who">Tallon Cummings&#8209;Watson</p>
-        <p class="role">Accounting and Computer Information Systems double major, James Madison University. Incoming GPS Assurance intern at EY.</p>
-        <p class="role">Vice President of Education, Madison Consulting Club.</p>
-        <p class="role">Semester focus: How CPA firms can use AI with the right controls.</p>
+        <p class="role">Accounting and Computer Information Systems Majors, James Madison University. Incoming GPS Assurance intern at EY.</p>
         <p class="role">AWS certifications (Summer 2026):</p>
         <ul class="certs">
           <li>Introduction to Generative AI</li>
@@ -36,7 +34,10 @@
         </ul>
       </div>
       <div class="id-foot">
-        <p class="mail"><a href="mailto:tallon.c.watson@gmail.com">tallon.c.watson@gmail.com</a></p>
+        <div class="foot-text">
+          <p class="mail"><a href="mailto:tallon.c.watson@gmail.com">tallon.c.watson@gmail.com</a></p>
+          <p class="role focus">Semester focus: How CPA firms can use AI with the right controls.</p>
+        </div>
         <img class="headshot" src="images/headshot.jpg" width="360" height="360" alt="Headshot of Tallon Cummings-Watson">
       </div>
     </header>
@@ -45,14 +46,14 @@
 
     <section class="tile summary dark" id="skills" aria-labelledby="sum-h">
       <h2 id="sum-h">Skills and proficiency</h2>
-      <div class="tier"><p class="tl">Can teach others</p><p>Source checking, Citation checks, Claim verification, Primary-source prompts, Confident errors, Web search, Loop engineering, Token costs</p></div>
-      <div class="tier"><p class="tl">Practiced</p><p>Claude skills, Cowork, Scheduled tasks, Approval gates, AI-built apps, File creation, Self-checks, AI disclosure, SKEPTICS, Delegation tracking, Hallucination, Summarizer limits, Prompt vs. RAG vs. fine-tuning, Fraud-scoring risk, AI energy use</p></div>
+      <div class="tier"><p class="tl">Can teach others</p><p>Source checking, Claim verification, Primary-source prompts, Loop engineering, Token conservation, Claude skills, AI-built apps, AI disclosure, Hallucination management</p></div>
+      <div class="tier"><p class="tl">Practiced</p><p>Scheduled tasks, Approval gates, SKEPTICS, Delegation tracking, Summarizer limits, Prompt vs. RAG vs. fine-tuning, AI energy use</p></div>
       <div class="tier"><p class="tl">Tools</p><p>Claude Sonnet 5, Opus 5, and Opus 5.5; Cowork and scheduled tasks; web search; file creation; skill-creator; AgentMail; Python; Muse</p></div>
     </section>
   </main>
 
   <footer class="foot">
-    <span class="takeaways"><b>Takeaways</b>The three most important things I learned this semester, each backed by a project above: <a class="link" href="takeaways.pdf">read takeaways.pdf</a>.</span>
+    <span class="takeaways"><b>Takeaways</b>The three most important things I learned this semester: <a class="link" href="takeaways.pdf">read takeaways.pdf</a>.</span>
     <span id="creative"><b>Creative projects</b></span>
   </footer>
 </div>
@@ -65,6 +66,11 @@
 <dialog class="panel howmade" id="howmade" aria-labelledby="hm-title">
   <button class="close" type="button" id="hm-close">Close</button>
   <div id="hm-body"></div>
+</dialog>
+
+<dialog class="panel viewer" id="viewer" aria-labelledby="vw-title">
+  <button class="close" type="button" id="vw-close">Close</button>
+  <div id="vw-body"></div>
 </dialog>
 
 <script src="portfolio-data.js"></script>

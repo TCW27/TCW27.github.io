@@ -358,3 +358,23 @@ dialog.howmade { width: min(86rem, calc(100vw - 3rem)); }
 .id-foot { flex-wrap: wrap; }
 .id-foot .mail { min-width: 0; }
 @media (max-width: 560px) { .headshot { width: 4.8rem; height: 4.8rem; } }
+
+/* Artifact viewer: a large pop-up that shows the artifact inside the site */
+dialog.viewer { width: min(92rem, calc(100vw - 2rem)); height: calc(100dvh - 2rem); max-height: none; padding: 1.2em 1.4em 1em; }
+#vw-body { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.viewer .where { padding-right: 6em; }
+.viewer h2 { margin: 0.2em 0 0.5em; font-size: 1.4em; }
+.vw-frame { flex: 1 1 auto; min-height: 0; width: 100%; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.vw-open { align-self: flex-start; margin-top: 0.5em; font-size: 0.85em; color: var(--yinmn-blue); }
+@media (max-width: 560px) { dialog.viewer { width: calc(100vw - 0.5rem); height: calc(100dvh - 0.5rem); padding: 1em 0.6em 0.6em; } }
+
+/* Info card footer: email and semester focus on the left, portrait on the right */
+.foot-text { min-width: 0; }
+.foot-text .focus { margin: 0.45rem 0 0; }
+.vw-pages { overflow-y: auto; padding: 0.8em; background: #e9ecf0; }
+.vw-pages img { display: block; width: 100%; max-width: 62rem; height: auto; margin: 0 auto 0.8em; background: #fff; box-shadow: 0 2px 8px rgb(13 27 42 / 0.15); }
+.vw-pages:focus-visible { outline: 3px solid var(--yinmn-blue); outline-offset: -3px; }
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  /* Keep the email and semester focus to the left of the pinned portrait */
+  .title-tile .foot-text { padding-right: 7.4rem; }
+}

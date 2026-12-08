@@ -177,6 +177,12 @@
       if (item.link) {
         const v = el("a", "", "View artifact");
         v.href = item.link;
+        v.setAttribute("aria-haspopup", "dialog");
+        // Opens the artifact inside the site in a viewer pop-up; the link still works as a normal page without JavaScript.
+        v.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          viewer.open(v, () => viewerCard(item));
+        });
         links.appendChild(v);
       }
       const b = el("a", item.link ? "secondary" : "", "How this was made");
@@ -212,6 +218,41 @@
     const cols = el("div", "hm-cols");
     cols.innerHTML = hm.html;
     frag.appendChild(cols);
+    return frag;
+  }
+
+  // Contents of the artifact viewer: the artifact shown in a frame, plus a plain link as a fallback.
+  function viewerCard(item) {
+    const frag = document.createDocumentFragment();
+    frag.appendChild(el("p", "where", "Artifact \u00b7 " + whereLine(item)));
+    const h2 = el("h2", "", item.title);
+    h2.id = "vw-title";
+    frag.appendChild(h2);
+    if (Array.isArray(item.preview) && item.preview.length) {
+      // PDF artifacts: show their pages as images so they display in every browser, phones included.
+      const pages = el("div", "vw-frame vw-pages");
+      pages.tabIndex = 0;
+      pages.setAttribute("role", "region");
+      pages.setAttribute("aria-label", "Pages of the artifact for " + item.title);
+      item.preview.forEach((src, i) => {
+        const img = el("img");
+        img.src = src;
+        img.alt = "Page " + (i + 1) + " of " + item.preview.length;
+        img.loading = i < 2 ? "eager" : "lazy";
+        pages.appendChild(img);
+      });
+      frag.appendChild(pages);
+    } else {
+      const frame = el("iframe", "vw-frame");
+      frame.src = item.link;
+      frame.title = "Artifact for " + item.title;
+      frag.appendChild(frame);
+    }
+    const alt = el("a", "vw-open", item.preview ? "Open the PDF in a new tab" : "Open in a new tab");
+    alt.href = item.link;
+    alt.target = "_blank";
+    alt.rel = "noopener";
+    frag.appendChild(alt);
     return frag;
   }
 
@@ -328,6 +369,12 @@
     document.getElementById("hm-close"),
     ".where, h2, .hm-lede, .hm-cols > *"
   );
+  const viewer = makePopup(
+    document.getElementById("viewer"),
+    document.getElementById("vw-body"),
+    document.getElementById("vw-close"),
+    ".where, h2, .vw-frame"
+  );
   function openDetails(btn, build) { details.open(btn, build); }
 
   // ---- Fit the board to one landscape screen ----
@@ -400,7 +447,7 @@
   let timer = null;
   window.addEventListener("resize", () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { fit(); if (details.isOpen()) details.fit(); if (howMade.isOpen()) howMade.fit(); }, 80);
+    timer = setTimeout(() => { fit(); if (details.isOpen()) details.fit(); if (howMade.isOpen()) howMade.fit(); if (viewer.isOpen()) viewer.fit(); }, 80);
   });
   fit();
 }
