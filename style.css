@@ -353,3 +353,8 @@ dialog.howmade { width: min(86rem, calc(100vw - 3rem)); }
   .headshot { transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.2s ease-out; }
   .title-tile:hover .headshot { transform: scale(1.05); box-shadow: 0 0 0 3px var(--silver-lake-blue); }
 }
+
+/* Phones: contact text may wrap and the portrait shrinks so nothing scrolls sideways */
+.id-foot { flex-wrap: wrap; }
+.id-foot .mail { min-width: 0; }
+@media (max-width: 560px) { .headshot { width: 4.8rem; height: 4.8rem; } }

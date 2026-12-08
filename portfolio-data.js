@@ -3,8 +3,8 @@
 // Fields:
 //   id, week, title, use ("Client Work", "CIS 498 AI for Business", "School", or "Personal Use"),
 //   context (shown after use), status ("Built", "Completed", or "Ongoing"), color (dark: "deep-steel", "steel", "slate"; light: "sky", "mist", "fog"),
-//   summary (40 words max), image (file in images/), imageAlt, link (file in artifacts/),
-//   howMadeLink (file in how-made/), tools, riskAngle (one line on why it matters for tech risk work),
+//   summary (40 words max), image (file in images/), imageAlt, link (file in artifacts/ that opens in the browser),
+//   howMadeLink (one-page PDF in how-made/), tools, riskAngle (one line on why it matters for tech risk work),
 //   covers (list of { name, desc } shown in the details card), icon (one of the names in ICONS in script.js).
 // image, link, and howMadeLink are optional. Leave them as "" to hide them.
 
@@ -18,17 +18,17 @@ const PORTFOLIO = [
     context: "Team project \u00b7 Product Owner",
     status: "Ongoing",
     color: "steel",
-    summary: "A virtual student org fair website that helps first-year and transfer students find their place at JMU, with all 487 real student organizations. I led the eight-person team as Product Owner.",
+    summary: "A virtual student org fair website that helps first-year and transfer students find their place at JMU, with 494 JMU student organizations. I led the eight-person team as Product Owner.",
     image: "",
     imageAlt: "",
-    link: "",
-    howMadeLink: "how-made/meet-the-dukes.html",
+    link: "artifacts/meet-the-dukes.pdf",
+    howMadeLink: "how-made/meet-the-dukes.pdf",
     tools: "HTML, CSS, JavaScript, Claude, GitHub",
-    riskAngle: "Access control and data quality built in: each club edits only its own page, and an admin flags outdated listings so 487 profiles stay accurate.",
+    riskAngle: "Access control and data quality built in: each club edits only its own page, and an admin flags outdated listings so 494 profiles stay accurate.",
     covers: [
       { name: "Product ownership", desc: "Ran the backlog and sprint reviews; 11 of 14 stories Done by Sprint 2." },
-      { name: "Real data at scale", desc: "Grew from 4 sample profiles to all 487 JMU organizations in 12 categories." },
-      { name: "Forgiving search", desc: "Ranked results that handle typos and nicknames like \"sigep\" and \"premed\"." },
+      { name: "Real data at scale", desc: "Grew from 4 sample profiles to 494 JMU organizations in 12 categories." },
+      { name: "Forgiving search", desc: "Ranked results that forgive typos: \"consluting\" still finds Madison Consulting Club." },
       { name: "Saves and reminders", desc: "Favorites, a 7-day list, and a banner 3 days before a deadline." },
       { name: "Leader and admin access", desc: "Clubs edit only their own page by passcode; admins review listings." },
       { name: "Honest status", desc: "Videos, contacts, and intramurals reported as partly done; $0 budget." }
@@ -46,8 +46,8 @@ const PORTFOLIO = [
     summary: "Research with the School of Accounting on AI in the accounting major, and lessons I taught on prompting for checkable work, verifying AI output, loop engineering, and navigating AI in recruiting.",
     image: "",
     imageAlt: "",
-    link: "",
-    howMadeLink: "how-made/teaching-ai-judgment.html",
+    link: "artifacts/prompting-and-verification-lesson.pdf",
+    howMadeLink: "how-made/teaching-ai-judgment.pdf",
     tools: "Claude, ChatGPT, PowerPoint, Google Forms",
     riskAngle: "Teaches future professionals to treat verification as a documented step and to keep client data out of unapproved tools.",
     covers: [
@@ -71,8 +71,8 @@ const PORTFOLIO = [
     summary: "A student-led initiative that taught College of Business students practical AI skills. I helped organize the orientation and developed materials for the follow-up workshops.",
     image: "",
     imageAlt: "",
-    link: "",
-    howMadeLink: "how-made/business-runs-on-ai.html",
+    link: "artifacts/business-runs-on-ai-worksheets.pdf",
+    howMadeLink: "how-made/business-runs-on-ai.pdf",
     tools: "Claude",
     riskAngle: "Built AI literacy at scale, with source checking and catching flawed AI advice built into every activity.",
     covers: [
@@ -96,8 +96,8 @@ const PORTFOLIO = [
     summary: "Two Cowork scheduled tasks for a CPA firm: a daily security-patch alert tracker, then a rate tracker that hands escalations to an agent that drafts memos for human approval.",
     image: "",
     imageAlt: "",
-    link: "",
-    howMadeLink: "how-made/monitoring-agents.html",
+    link: "artifacts/monitoring-agents/index.html",
+    howMadeLink: "how-made/monitoring-agents.pdf",
     tools: "Claude, Cowork scheduled tasks, Python, AgentMail",
     riskAngle: "Continuous monitoring with segregation of duties: the agent drafts, a named approver signs off, and every notice is logged.",
     covers: [
@@ -121,8 +121,8 @@ const PORTFOLIO = [
     summary: "A local program that finds and permanently redacts names, SSNs, bank information, and addresses in client PDFs, so the firm can use AI on client documents safely. PDF in, PDF out.",
     image: "",
     imageAlt: "",
-    link: "",
-    howMadeLink: "how-made/cpa-redactor.html",
+    link: "artifacts/cpa-redactor-demo.pdf",
+    howMadeLink: "how-made/cpa-redactor.pdf",
     tools: "Claude",
     riskAngle: "A data-protection control that lets a CPA firm adopt AI without sending client PII to a model.",
     covers: [
@@ -146,8 +146,8 @@ const PORTFOLIO = [
     summary: "An Excel VBA system that turns one workbook into a client package: three Word contracts, a renewal agreement, and a client PowerPoint deck.",
     image: "",
     imageAlt: "",
-    link: "",
-    howMadeLink: "how-made/contract-generator.html",
+    link: "artifacts/contract-generator-overview.pdf",
+    howMadeLink: "how-made/contract-generator.pdf",
     tools: "Claude, Excel VBA, Python",
     riskAngle: "Automates a repetitive client document process and adds a check that stops incomplete contracts from going out.",
     covers: [
@@ -167,30 +167,30 @@ const CREATIVE = [
   { id: "mcc-brand", title: "MCC brand design", summary: "Shirt graphics, business cards, recruitment flyers, and presentation design for MCC, held to a purple, yellow, and white palette and accurate JMU architecture." }
 ];
 
-// "How this was made" pop-up content, copied from the pages in how-made/ (keep the two in sync).
+// "How this was made" pop-up content; the same text is in the one-page PDFs in how-made/ (keep the two in sync).
 const HOW_MADE = {
   "cpa-redactor": {
-    "lede": "A local Windows program that permanently redacts client PII in PDFs so the firm can use AI on client documents safely.",
-    "html": "<h3>The problem</h3>\n<p>The firm wanted to use AI on client documents, but tax and accounting files are full of names, Social Security numbers, bank information, and addresses. Sending those to a model is a data-protection risk. The tool had to remove that information before any AI ever saw the file, and it had to run locally.</p>\n<h3>How I built it</h3>\n<ol><li>Defined what counts as sensitive: names, SSNs, bank information, and addresses, with separate rules for signatures and handwriting.</li><li>Worked with Claude on the large amount of code a Windows desktop app needs, while I made the decisions on appearance, functionality, and accessibility.</li><li>Made redaction permanent: the text is removed from the PDF, not covered with a box, so it cannot be recovered or read by a model.</li><li>Designed an approve/reject review screen that appears only for files the program flags, so a person checks the uncertain cases without reviewing every page.</li><li>Added a re-identification warning for rare combinations of leftover details that could still point to a client.</li></ol>\n<h3>How I checked it</h3>\n<ul><li>Accuracy is measured against a labeled test set built from fake data, never real client files, and tracked over time.</li><li>Signatures are always redacted; other handwriting is flagged for a person to decide.</li></ul>\n<h3>What this shows</h3>\n<p>Privacy has to be designed into the workflow. A redaction that only looks right on screen is a control that fails silently, which is exactly the kind of gap tech risk work is meant to catch.</p>\n<h3>Note on files</h3>\n<p>This is client work, so the program and its files stay with the firm.</p>"
+    "lede": "A local Windows program that permanently removes client data from PDFs, Word, Excel, and scans so the firm can use AI on client documents.",
+    "html": "<h3>Environment I set up</h3><p>A private GitHub repository built with Claude. GitHub Actions builds the Windows installer and runs security tests, feature tests, and a self-test on every change, and only merges a change when every test passes. The app runs entirely on the user&#x27;s computer; nothing is uploaded.</p><h3>What AI did and what I did</h3><p><b>AI:</b> Claude wrote most of the code a Windows desktop app needs: PDF handling, detection, OCR, and the installer scripts.</p><p><b>Me:</b> I decided what counts as client data, that the review screen appears only for files that need a person, that signatures are always removed and other handwriting is flagged, and how the app looks and stays accessible. I also set the rule that redaction rebuilds each page from pixels instead of drawing a box over text.</p><h3>How I verified it</h3><ul><li>Self-test scorecard on 7 made-up client documents (v1.5.0, Dec. 8, 2026): 61 of 61 sensitive values removed and 32 of 32 values that should stay kept, both with a client list and with automatic detection only.</li><li>A leak check re-opens every saved file and re-reads it, including OCR of each page, for anything that was redacted.</li><li>Limit I keep in mind: the self-test uses fake documents, so it shows the app works as built, not its accuracy on real client files.</li></ul>"
   },
   "contract-generator": {
-    "lede": "An Excel VBA system that turns one workbook into a complete client package.",
-    "html": "<h3>The problem</h3>\n<p>Each client package meant three Word contracts, a renewal agreement, and a PowerPoint deck built by hand from the same client data. Retyping the same details across five documents invites errors.</p>\n<h3>How I built it</h3>\n<ol><li>Set up Word and PowerPoint templates with {{TOKEN}} placeholders that macros fill from a single workbook.</li><li>Built and debugged the macros with Claude.</li><li>Before changing the VBA, tested each change in a Python simulation that ran against the real workbook.</li><li>Added label-based date extraction, name normalization, and cell references that still work when rows are inserted.</li><li>Wrote a full setup guide so someone else can run and maintain it.</li></ol>\n<h3>How I checked it</h3>\n<ul><li>An unfilled-token guard warns before saving if any placeholder is still empty.</li><li>Fixed a renewal bug that dropped numeric tax-form codes such as 1040.</li><li>Fixed a token mismatch that had let deck placeholders go out unfilled.</li></ul>\n<h3>What this shows</h3>\n<p>Automation is only as good as its input checks. The guard against unfilled placeholders turns a silent error into a visible one before anything reaches a client.</p>\n<h3>Note on files</h3>\n<p>This is client work, so the workbook and templates stay with the firm.</p>"
+    "lede": "An Excel workbook with VBA macros that turns one set of client inputs into three Word contracts, a renewal agreement, and a client PowerPoint deck.",
+    "html": "<h3>Environment I set up</h3><p>A macro-enabled Excel workbook (a source sheet, a Source Map that ties 18 template tokens to inputs, a validation report, and an automation log) plus Word and PowerPoint templates with {{TOKEN}} placeholders. I tested changes in a Python simulation of the macros before editing the VBA.</p><h3>What AI did and what I did</h3><p><b>AI:</b> Claude helped write and debug the VBA, which grew to 217 procedures.</p><p><b>Me:</b> I designed the source sheet and the token map, decided which fields are required, tested every change against the real workbook in the simulation first, and found the bugs to fix: a renewal step that dropped numeric tax-form codes like 1040, and a token mismatch that let deck placeholders go out unfilled. I also wrote the setup guide.</p><h3>How I verified it</h3><ul><li>Validate Sources runs before anything is generated. In a test run it flagged a maintenance start date more than a year in the past (a test date of 2004).</li><li>The run log records every document: a test run generated 3 contracts in 42.1 seconds and logged how many of the 37 known tokens each template used (8, 14, and 7).</li><li>An unfilled-token guard scans each output for leftover {{...}} placeholders and warns before saving.</li></ul>"
   },
   "meet-the-dukes": {
-    "lede": "A virtual student org fair website that helps new JMU students find clubs, Greek life, club sports, and intramurals.",
-    "html": "<h3>The problem</h3>\n<p>New and transfer students struggle to find where they fit at JMU. The official directory is a long list with no videos, leader contacts sit behind a login, and clubs actually announce recruitment on Instagram and GroupMe.</p>\n<h3>My role</h3>\n<p>Product Owner for an eight-person Scrum team: I owned the backlog, ran sprint reviews, reported Done and Not Done, tracked market changes, and forecast releases. I also built the profile template every organization page follows.</p>\n<h3>What we built</h3>\n<ul><li>All 487 real organizations in 12 categories, loaded 24 at a time.</li><li>Search that handles typos and nicknames, plus category and interest filters.</li><li>Profiles with mission, member experience, time commitment, dues, and recruitment details.</li><li>Favorites, a 7-day list, and a banner 3 days before a saved deadline.</li><li>Passcode sign-in so each club edits only its own page, and an admin view to flag outdated listings.</li></ul>\n<h3>How we ran it</h3>\n<ul><li>14 user stories in a product backlog; 11 Done by the Sprint 2 review.</li><li>Honest status: videos, contacts, and intramurals stayed \"partly done\" until the content existed.</li><li>The class voted on Sprint 3 priorities, and the votes went back into the backlog.</li><li>$0 budget: plain HTML, CSS, and JavaScript on GitHub Pages.</li></ul>\n<h3>Problems we solved</h3>\n<ul><li>Leader contacts sit behind a login, so the team collected and verified them by hand.</li><li>Each group's own description was trimmed automatically, and the top 60 were edited by hand.</li><li>Two versions of the site existed; we kept the better search and merged toward one.</li></ul>\n<h3>What's next</h3>\n<p>A pilot with real students before spring recruitment in January 2027.</p>"
+    "lede": "A virtual student org fair website that helps first-year and transfer students find clubs, Greek life, club sports, and intramurals at JMU.",
+    "html": "<h3>Environment I set up</h3><p>Plain HTML, CSS, and JavaScript in a GitHub repository, published free on GitHub Pages. The team worked in Scrum sprints from a product backlog of 14 user stories, and I prepared each sprint review in a Claude Doc.</p><h3>What AI did and what I did</h3><p><b>AI:</b> Claude helped write site code and draft my sprint review script.</p><p><b>Me:</b> As Product Owner for an eight-person team, I owned and prioritized the backlog, ran the sprint reviews, reported what was Done and not Done, and built the profile template every organization page follows. I decided to report intro videos, leader contacts, and intramurals as partly done until the content existed.</p><h3>How I verified it</h3><ul><li>At the Sprint 2 review, 11 of 14 user stories met our definition of Done and 3 were partly done.</li><li>The team checks profiles by hand against each organization&#x27;s own pages: 16 profiles are marked Verified by our team.</li><li>Search was tested with typos; misspelling &quot;consluting&quot; still returns Madison Consulting Club as the top result.</li></ul>"
   },
   "scheduled-monitoring-agents": {
-    "lede": "Two Cowork scheduled tasks for a CPA firm, the second reusing and extending the first.",
-    "html": "<h3>The problem</h3>\n<p>An IT team needs to know when a critical patch lands for the systems it supports, and a finance committee needs to know when a rate crosses a level that changes a real decision. Both are monitoring jobs that run every day and should only interrupt people when something matters.</p>\n<h3>How I built it</h3>\n<ol><li><b>Security alert tracker.</b> A daily Cowork task that pulls Windows patches from Microsoft's MSRC API, Apple security releases, and Adobe Acrobat and Reader bulletins, then emails a one-page PDF summary from the tracker's own inbox.</li><li><b>Rate tracker.</b> Reused the alert tracker's script and adapted it to Treasury par yields and SOFR, each tied in a reference table to a firm decision, a target, an owner, and a deadline.</li><li><b>Escalation agent.</b> Reads the tracker's handoff file, re-checks the rule against freshly fetched values, drafts a memo, and waits for approval.</li><li>Split the work so the model fetches and emails while Python makes every decision that must repeat: comparisons, rule checks, duplicates, re-triggers, and PDFs.</li><li>Built a test mode that runs on simulated fixtures with a [TEST] subject line, and blocked the school email domain so tests never reach real inboxes.</li></ol>\n<h3>Controls built in</h3>\n<ul><li>Trigger: a rate escalates only when it moves at least 5 basis points from its last five readings and is at or above its target.</li><li>Approval gate: draft memos need an APPROVE reply from the named approver; one reminder after 24 hours.</li><li>Re-trigger rule: an item that already has a notice gets a new one only if it fell below target and came back, or moved 10 more basis points.</li><li>Every notice and decision is written to an escalation log.</li></ul>\n<h3>What I caught in testing</h3>\n<ul><li>The MSRC API silently ignores filter combinations it does not support and returns unfiltered data, so every returned record must match the product exactly or the query counts as Failed.</li><li>The SOFR \"latest\" endpoint returned stale data, so the tracker searches a date range and uses the newest effective date instead.</li></ul>"
+    "lede": "Two scheduled agents for a CPA firm: a daily security-patch alert tracker, then a rate tracker that hands escalations to an agent that drafts memos for approval.",
+    "html": "<h3>Environment I set up</h3><p>Claude Cowork scheduled tasks, a dedicated agent email inbox, a Google Drive folder for history and hand-off files, config.json for sources and rules, reference.csv tying each rate to a firm decision, target, owner, and deadline, Python helper scripts, and a test mode that runs on simulated fixtures.</p><h3>What AI did and what I did</h3><p><b>AI:</b> Claude in Cowork fetches the official sources and sends the emails. I built the Python scripts with Claude.</p><p><b>Me:</b> I chose the official sources, wrote the trigger rule (a 5 basis point move from the last five readings and at or above a target), the re-trigger rule, and the approval rule, set each target from a real firm decision, and act as the approver: nothing goes final until I reply APPROVE.</p><h3>How I verified it</h3><ul><li>Ran the rate tracker and escalation agent in test mode at least seven times on Dec. 1 with simulated readings before the first live run.</li><li>Testing showed the MSRC API silently ignores filters it does not support. Every returned record must now match the product exactly, or the query counts as Failed.</li><li>The New York Fed&#x27;s latest-rate endpoint returned stale data in testing, so the tracker searches a date range and uses the newest effective date.</li></ul>"
   },
   "business-runs-on-ai": {
-    "lede": "A student-led initiative that taught College of Business students practical AI skills.",
-    "html": "<h3>My role</h3>\n<p>I helped organize the orientation and developed materials for the follow-up workshops.</p>\n<h3>What I built</h3>\n<ul><li>Prompt refinement activities where students improve a prompt by adding context, a clear task, sources, and output expectations.</li><li>A coffee-shop business case where students work through assumptions and calculations and catch a flawed AI recommendation.</li><li>SIFT source checking built into the materials so students investigate a claim instead of accepting a confident answer.</li><li>Activities that connect AI to students' majors and careers.</li><li>Student worksheets and facilitator guidance.</li></ul>\n<h3>Results</h3>\n<p>The first orientation drew 74 registrations plus walk-ons, in a room for about 120. I also recruited Madison Consulting Club volunteers to help facilitate.</p>"
+    "lede": "A student-led initiative that taught College of Business students practical AI skills. I helped organize the orientation and developed the workshop materials.",
+    "html": "<h3>Environment I set up</h3><p>Two student worksheets and facilitator guidance. Students worked in pairs in ChatGPT or Claude on their own devices, and Worksheet 2 uses a real Pew Research Center report as the source to trace.</p><h3>What AI did and what I did</h3><p><b>AI:</b> Claude helped draft worksheet wording.</p><p><b>Me:</b> I chose the activities and the fictional Campus Corner Coffee case, wrote the AI recommendation with deliberate errors for students to find, checked every number and the Pew source, wrote facilitator guidance, and recruited Madison Consulting Club volunteers.</p><h3>How I verified it</h3><ul><li>Worksheet 2&#x27;s AI draft plants errors on purpose: it credits Pew Research Center with a statistic about JMU students that the real report does not contain, and it counts $48 of extra sales as profit without subtracting variable costs or the 15% discount.</li><li>Students trace the claim to the original report and recompute contribution with a calculator before recommending a pilot.</li><li>The first orientation drew 74 registrations plus walk-ons.</li></ul>"
   },
   "teaching-ai-judgment": {
-    "lede": "Research on AI in the accounting major, a one-hour lesson on prompting for checkable work and verifying it, and an MCC session on navigating AI in recruiting.",
-    "html": "<h3>Research</h3>\n<p>With a School of Accounting faculty member, I research how AI instruction fits accounting work, where an answer needs sound assumptions, calculations, and judgment.</p>\n<h3>Prompting and Verification lesson</h3>\n<p>A one-hour lesson I taught at the School of Accounting on November 30, 2026: ask AI for work you can check, then check it before your name goes on it.</p>\n<h3>Hands-on practice</h3>\n<ol><li>Run the same vague business question in ChatGPT and Claude and note each one's assumptions.</li><li>Add context and compare what changed.</li><li>Use a six-part prompt to get costs, break-even, and the formulas behind them.</li><li>Change one assumption at a time and predict which matters most.</li><li>Verify one assumption with an outside source and recompute by hand.</li></ol>\n<h3>What students learn</h3>\n<ul><li>How AI works: prediction, tokens, context windows, and when to turn on web search.</li><li>Treating AI like an intern: brief it, check in, review everything.</li><li>Loop engineering: how a loop differs from an agent, and why it needs a stop condition.</li><li>Verifying from three directions: the source, an independent reference, and an expert.</li><li>Protecting data: approved tools only, training off, delete instead of cover.</li></ul>\n<h3>Navigating AI in recruiting (MCC)</h3>\n<p>As Vice President of Education, I ran Madison Consulting Club's September 22, 2026 professional development session:</p>\n<ul><li>What résumé parsers miss, such as text in images, columns, and headers.</li><li>What AI cannot verify from a résumé alone, and why specific evidence beats vague claims.</li><li>Using AI to tailor a draft without inventing skills, results, or numbers.</li></ul>\n<h3>Results</h3>\n<p>27 students rated the November 30 lesson 8.0 of 10, and their confidence in checking AI answers 4.1 of 5. They asked for less time on basics, more advanced material, and slower live demos.</p>"
+    "lede": "Research on AI in the accounting major, a one-hour Prompting and Verification lesson at the School of Accounting, and an MCC session on navigating AI in recruiting.",
+    "html": "<h3>Environment I set up</h3><p>A 31-slide deck with minute-by-minute speaker notes, a student worksheet, live ChatGPT and Claude demos, a before-and-after self-rating, and a Google Form for feedback.</p><h3>What AI did and what I did</h3><p><b>AI:</b> Claude helped draft slide text and speaker notes.</p><p><b>Me:</b> I chose the case and the six-part prompt, decided what to cut and what to demo live, taught the lesson on Nov. 30, 2026, and ran MCC&#x27;s Sept. 22 session on what résumé scanners miss and how to use AI without inventing facts. As MCC&#x27;s Vice President of Education, I owned that session.</p><h3>How I verified it</h3><ul><li>Checked each statistic on the slides against its source, such as PwC&#x27;s 2026 Global AI Jobs Barometer (AI-skill job postings up 69% versus 9% for all jobs).</li><li>Collected feedback from 27 students: 8.0 of 10 average helpfulness and 4.1 of 5 confidence checking AI answers.</li><li>Students asked for less time on basics, more advanced material, and slower live demos; I am using that in the next version.</li></ul>"
   }
 };

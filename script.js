@@ -172,9 +172,14 @@
       main.appendChild(tools);
     }
 
-    if (item.howMadeLink) {
+    if (item.link || item.howMadeLink) {
       const links = el("div", "links");
-      const b = el("a", "", "How this was made");
+      if (item.link) {
+        const v = el("a", "", "View artifact");
+        v.href = item.link;
+        links.appendChild(v);
+      }
+      const b = el("a", item.link ? "secondary" : "", "How this was made");
       b.href = item.howMadeLink;
       b.setAttribute("aria-haspopup", "dialog");
       // Opens as a second pop-up on top of this one; the link still works as a normal page without JavaScript.
@@ -183,15 +188,13 @@
         ev.preventDefault();
         howMade.open(b, () => howMadeCard(item));
       });
-      links.appendChild(b);
+      if (item.howMadeLink) links.appendChild(b);
       main.appendChild(links);
     }
 
     const bigIcon = iconSvg(item.icon, "dlg-icon");
     if (bigIcon) main.appendChild(bigIcon);
-    if (!item.link && item.use === "Client Work") {
-      main.appendChild(el("p", "note", "Client work: the files stay with the firm, so this card describes the build instead of linking to it."));
-    }
+
     return frag;
   }
 
