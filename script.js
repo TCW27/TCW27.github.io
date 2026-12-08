@@ -395,7 +395,25 @@
   // Measures layout with offsetTop/offsetHeight, which ignore the entrance animation's transforms.
   const foot = document.querySelector(".foot");
   const page = document.querySelector(".page");
+  // Give every label row in a board row the same height, so project titles line up across the row.
+  function equalizeTops() {
+    const tops = Array.from(document.querySelectorAll("article.tile .top"));
+    tops.forEach((t) => { t.style.minHeight = ""; });
+    if (!oneScreen.matches) return;
+    const rows = new Map();
+    tops.forEach((t) => {
+      const key = Math.round(t.closest(".tile").offsetTop);
+      if (!rows.has(key)) rows.set(key, []);
+      rows.get(key).push(t);
+    });
+    rows.forEach((group) => {
+      const h = Math.max(...group.map((t) => t.offsetHeight));
+      group.forEach((t) => { t.style.minHeight = h + "px"; });
+    });
+  }
+
   function fits() {
+    equalizeTops();
     const padBottom = parseFloat(getComputedStyle(page).paddingBottom) || 0;
     if (foot.offsetTop + foot.offsetHeight + padBottom > window.innerHeight + 1) return false;
     return Array.from(document.querySelectorAll(".tile")).every((t) => {
@@ -421,7 +439,7 @@
   }
   function fit() {
     document.body.classList.remove("compact");
-    if (!oneScreen.matches) { root.style.fontSize = ""; placePortrait(); return; }
+    if (!oneScreen.matches) { root.style.fontSize = ""; equalizeTops(); placePortrait(); return; }
     if (search(9, 26) < 12.5) {
       document.body.classList.add("compact");
       search(9, 26);
@@ -435,6 +453,7 @@
     if (!img) return;
     img.classList.remove("is-hidden");
     img.style.width = img.style.height = "";
+    img.closest(".title-tile").style.removeProperty("--id-scale");
     if (!oneScreen.matches) return;
     const card = img.closest(".title-tile");
     const texts = Array.from(card.querySelectorAll("h1, p, li"));
@@ -448,10 +467,15 @@
           q.right > r.left - 6 && q.left < r.right + 6 && q.bottom > r.top - 6 && q.top < r.bottom + 6);
       });
     };
-    for (const size of [6.4, 5.6, 4.8, 4]) {
-      img.style.width = img.style.height = size + "rem";
-      if (!overlaps()) return;
+    // Prefer the larger card text; step it down a little only if no portrait size fits beside it.
+    for (const scale of [1, 0.94, 0.88]) {
+      card.style.setProperty("--id-scale", scale);
+      for (const size of [6.4, 5.6, 4.8, 4]) {
+        img.style.width = img.style.height = size + "rem";
+        if (!overlaps()) return;
+      }
     }
+    card.style.setProperty("--id-scale", 1);
     img.classList.add("is-hidden");
   }
   let timer = null;

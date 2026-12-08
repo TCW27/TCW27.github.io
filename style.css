@@ -378,3 +378,16 @@ dialog.viewer { width: min(92rem, calc(100vw - 2rem)); height: calc(100dvh - 2re
   /* Keep the email and semester focus to the left of the pinned portrait */
   .title-tile .foot-text { padding-right: 7.4rem; }
 }
+
+/* ---- Spacing pass ---- */
+/* Info card: larger type and even rhythm so the card is filled, not top-heavy */
+/* Sizes are in em of the card, so script.js can scale the whole card down a step (--id-scale) when the portrait needs room. */
+.title-tile { font-size: calc(1rem * var(--id-scale, 1)); }
+.title-tile h1 { font-size: 3.3em; }
+.title-tile .who { font-size: 1.6em; margin-top: 0.45em; }
+.title-tile .role { font-size: 1.14em; line-height: 1.45; margin-top: 0.8em; }
+.title-tile .certs { font-size: 1.14em; line-height: 1.45; margin-top: 0.3em; }
+.title-tile .certs li + li { margin-top: 0.18em; }
+.title-tile .mail { font-size: 1.1em; }
+/* Project cards: the label row always takes two lines' height, so every title lines up across the board */
+article.tile .top .where { line-height: 1.35; }
