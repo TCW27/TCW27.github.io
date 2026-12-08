@@ -224,7 +224,7 @@
   // Contents of the artifact viewer: the artifact shown in a frame, plus a plain link as a fallback.
   function viewerCard(item) {
     const frag = document.createDocumentFragment();
-    frag.appendChild(el("p", "where", "Artifact \u00b7 " + whereLine(item)));
+    frag.appendChild(el("p", "where", item.kicker || "Artifact \u00b7 " + whereLine(item)));
     const h2 = el("h2", "", item.title);
     h2.id = "vw-title";
     frag.appendChild(h2);
@@ -248,11 +248,6 @@
       frame.title = "Artifact for " + item.title;
       frag.appendChild(frame);
     }
-    const alt = el("a", "vw-open", item.preview ? "Open the PDF in a new tab" : "Open in a new tab");
-    alt.href = item.link;
-    alt.target = "_blank";
-    alt.rel = "noopener";
-    frag.appendChild(alt);
     return frag;
   }
 
@@ -376,6 +371,21 @@
     ".where, h2, .vw-frame"
   );
   function openDetails(btn, build) { details.open(btn, build); }
+
+  // The Takeaways link opens takeaways.pdf in the same in-site viewer; the link still points to the PDF without JavaScript.
+  const takeawaysLink = document.querySelector('.takeaways a[href="takeaways.pdf"]');
+  if (takeawaysLink) {
+    takeawaysLink.setAttribute("aria-haspopup", "dialog");
+    takeawaysLink.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      viewer.open(takeawaysLink, () => viewerCard({
+        kicker: "Reflection",
+        title: "Three Key Takeaways",
+        link: "takeaways.pdf",
+        preview: ["artifacts/previews/takeaways/page-1.jpg"]
+      }));
+    });
+  }
 
   // ---- Fit the board to one landscape screen ----
   // Finds the largest root font size at which every tile's content fits and the page
