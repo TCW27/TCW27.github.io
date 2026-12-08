@@ -23,7 +23,7 @@ const PORTFOLIO = [
     image: "",
     imageAlt: "",
     link: "artifacts/meet-the-dukes.pdf",
-    preview: ["artifacts/previews/meet-the-dukes/page-1.jpg", "artifacts/previews/meet-the-dukes/page-2.jpg"],
+    preview: ["artifacts/previews/meet-the-dukes/page-1.jpg"],
     howMadeLink: "how-made/meet-the-dukes.pdf",
     tools: "HTML, CSS, JavaScript, Claude, GitHub",
     riskAngle: "Access control and data quality built in: each club edits only its own page, and an admin flags outdated listings so 494 profiles stay accurate.",
