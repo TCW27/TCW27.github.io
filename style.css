@@ -136,11 +136,14 @@ h1, h2 { font-family: var(--display); text-wrap: balance; }
   border-radius: 6px;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 1.6rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   padding: 0.55rem 1rem;
-  font-size: 0.86rem;
+  font-size: 0.96rem;
 }
+.foot > * { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1rem; }
+.foot .link { display: inline-flex; align-items: center; }
 .foot b { font-family: var(--display); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; margin-right: 0.45rem; }
 .link { min-height: 24px; padding: 0 0.1rem; border: 0; background: none; color: var(--platinum); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
 .foot :focus-visible { outline-color: var(--platinum); }
@@ -197,7 +200,9 @@ dialog.panel.scrolls { overflow: auto; }
 .panel figure img { display: block; width: 100%; height: 11em; object-fit: cover; object-position: left top; border: 1px solid var(--line); border-radius: 4px; }
 @media (max-width: 760px) { .dlg-grid { grid-template-columns: minmax(0, 1fr); } .panel figure { display: none; } .panel .what { margin-bottom: 0.8em; } .panel .why { margin-bottom: 0.8em; } }
 .panel .why { margin: 0 0 1.1em; padding: 0.7em 0.9em; background: #eef1f5; border-left: 4px solid var(--yinmn-blue); border-radius: 3px; }
-.panel .why b { display: block; font-family: var(--display); font-size: 0.72em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yinmn-blue); }
+.why dl, .why dd { margin: 0; }
+.why dt { margin: 0.55em 0 0.1em; font-weight: 700; }
+.panel .why h3 { margin: 0; font-family: var(--display); font-size: 0.78em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yinmn-blue); }
 .panel .tools-line { margin: 1em 0 0; padding-top: 0.7em; border-top: 1px solid var(--line); font-size: 0.92em; }
 .panel .tools-line b { font-weight: 600; }
 .panel .links { display: flex; flex-wrap: wrap; gap: 0.6em 1.2em; margin-top: 0.9em; }
@@ -253,7 +258,9 @@ article.tile.clickable { cursor: pointer; }
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
   .board > .title-tile { grid-column: 1; grid-row: 1; }
   .board > #skills { grid-column: 1; grid-row: 2; }
-  .board > article:nth-of-type(-n+3) h2 { min-height: 2lh; }
+  .board > article:nth-of-type(n+4) h2 { min-height: 2lh; }
+  .tile .covers { display: grid; flex-grow: 1; grid-template-rows: repeat(4, 1fr); }
+  .covers li { display: flex; align-items: center; }
 }
 
 /* Project card shades: three deeper blues/slates (light text) and three light blue-grays (dark text) */
@@ -283,9 +290,6 @@ article.tile.clickable { cursor: pointer; }
 .card-icon { flex: none; width: 3.4rem; height: 3.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; color: var(--yinmn-blue); }
 .tile.dark .card-icon { color: var(--platinum); opacity: 0.6; }
 
-/* Large project icon under the "How this was made" button in the details pop-up */
-.dlg-icon { display: block; width: 4.5em; height: 4.5em; margin-top: 1.1em; color: var(--yinmn-blue); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
-
 /* "How this was made" pop-up: wider, text flows into columns so it fits on one screen */
 dialog.howmade { width: min(86rem, calc(100vw - 3rem)); }
 .hm-lede { margin: 0 0 1em; max-width: 60em; }
@@ -295,7 +299,7 @@ dialog.howmade { width: min(86rem, calc(100vw - 3rem)); }
 .hm-cols p { margin: 0 0 0.6em; }
 .hm-cols ul, .hm-cols ol { margin: 0 0 0.6em; padding-left: 1.2em; }
 .hm-cols li { margin: 0.25em 0; break-inside: avoid; }
-@media (max-width: 760px) { .hm-cols { columns: 1; } .dlg-icon { display: none; } }
+@media (max-width: 760px) { .hm-cols { columns: 1; } }
 
 /* Larger text in the info and skills cards so they match the project cards */
 .title-tile .role, .title-tile .mail, .title-tile .certs { font-size: 1.06rem; line-height: 1.4; }
@@ -356,3 +360,30 @@ dialog.viewer { width: min(92rem, calc(100vw - 2rem)); height: calc(100dvh - 2re
 .title-tile .mail { font-size: 0.98em; overflow-wrap: anywhere; }
 /* Project cards: the label row always takes two lines' height, so every title lines up across the board */
 article.tile .top .where { line-height: 1.35; }
+
+@media (max-width: 899px), (max-aspect-ratio: 5/4) {
+  .foot .link, .card-foot .more, .panel .close { min-height: 44px; }
+  .foot b { flex-basis: 100%; }
+  .foot > * { gap: 0 1.25rem; }
+  .foot > * + * { border-top: 1px solid rgb(224 225 221 / 0.3); padding-top: 0.8rem; }
+  .foot { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .tile .what { font-size: 1rem; }
+  .covers li { font-size: 1rem; padding: 0.45rem 0; }
+  .card-foot .more { font-size: 1rem; }
+}
+@media (max-width: 760px) {
+  dialog.panel { font-size: 16px; overflow-wrap: anywhere; }
+  .panel .links a { justify-content: center; flex: 1 1 100%; }
+  .dlg-side { margin-top: 1.5em; }
+  .panel .where { min-height: 3.75em; padding-right: 6em; flex-shrink: 0; }
+}
+@media (max-width: 760px) and (min-height: 540px) {
+  /* Keep the context and Close button above the scrolling content. */
+  #details[open], #howmade[open] { display: flex; flex-direction: column; overflow: hidden; }
+  #dlg-body, #hm-body { display: contents; }
+  #dlg-title, #hm-title { flex-shrink: 0; }
+  .dlg-grid, .hm-text { overflow-y: auto; overscroll-behavior: contain; }
+  .panel h2 { font-size: 1.5em; }
+  .panel .why { padding: 0.75em; }
+  .title-tile .headshot { width: 4rem; height: 4rem; }
+}

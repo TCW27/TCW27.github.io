@@ -76,7 +76,7 @@
       h2.id = headingId;
       card.appendChild(h2);
       card.appendChild(el("p", "what", item.summary));
-      card.appendChild(el("p", "label", "Highlights"));
+      card.appendChild(el("p", "label", item.risk?.topic || "Highlights"));
 
       const list = el("ul", "covers");
       const highlights = item.highlights || item.covers.map(c => c.name);
@@ -137,11 +137,20 @@
 
     main.appendChild(el("p", "what", item.summary));
 
-    if (item.riskAngle) {
-      const why = el("p", "why");
-      why.appendChild(el("b", "", "Why it matters for tech risk"));
-      why.appendChild(document.createTextNode(item.riskAngle));
-      main.appendChild(why);
+    if (item.risk) {
+      const risk = el("section", "why");
+      risk.appendChild(el("h3", "", "Technology risk · " + item.risk.topic));
+      const checks = el("dl");
+      for (const [label, text] of [
+        ["What could go wrong", item.risk.exposure],
+        ["Safeguard", item.risk.safeguard],
+        ["Evidence and limits", item.risk.evidence]
+      ]) {
+        checks.appendChild(el("dt", "", label));
+        checks.appendChild(el("dd", "", text));
+      }
+      risk.appendChild(checks);
+      main.appendChild(risk);
     }
 
     if (item.image) {
@@ -153,7 +162,7 @@
       main.appendChild(fig);
     }
 
-    side.appendChild(el("p", "label", "What it covers"));
+    side.appendChild(el("h3", "label", "Project details"));
     const list = el("ul", "full");
     item.covers.forEach((c) => {
       const li = el("li");
@@ -165,7 +174,7 @@
 
     if (item.tools) {
       const tools = el("p", "tools-line");
-      tools.appendChild(el("b", "", "Tools: "));
+      tools.appendChild(el("b", "", "Tools · "));
       tools.appendChild(document.createTextNode(item.tools));
       main.appendChild(tools);
     }
@@ -173,7 +182,7 @@
     if (item.link || item.howMadeLink) {
       const links = el("div", "links");
       if (item.link) {
-        const v = el("a", "", "View artifact");
+        const v = el("a", "", "View materials");
         v.href = item.link;
         v.setAttribute("aria-haspopup", "dialog");
         // Opens the artifact inside the site in a viewer pop-up; the link still works as a normal page without JavaScript.
@@ -196,8 +205,6 @@
       main.appendChild(links);
     }
 
-    const bigIcon = iconSvg(item.icon, "dlg-icon");
-    if (bigIcon) main.appendChild(bigIcon);
 
     return frag;
   }
@@ -212,10 +219,12 @@
     frag.appendChild(h2);
     const hmIcon = iconSvg(item.icon, "hm-icon");
     if (hmIcon) frag.appendChild(hmIcon);
-    if (hm.lede) frag.appendChild(el("p", "hm-lede", hm.lede));
+    const text = el("div", "hm-text");
+    if (hm.lede) text.appendChild(el("p", "hm-lede", hm.lede));
     const cols = el("div", "hm-cols");
     cols.innerHTML = hm.html;
-    frag.appendChild(cols);
+    text.appendChild(cols);
+    frag.appendChild(text);
     return frag;
   }
 
@@ -285,7 +294,8 @@
       dialog.style.fontSize = "";
       dialog.classList.remove("scrolls");
       let size = parseFloat(getComputedStyle(dialog).fontSize);
-      while (dialog.scrollHeight > dialog.clientHeight + 1 && size > 12) {
+      const minSize = window.matchMedia("(max-width: 760px)").matches ? 16 : 12;
+      while (dialog.scrollHeight > dialog.clientHeight + 1 && size > minSize) {
         size -= 0.5;
         dialog.style.fontSize = size + "px";
       }
