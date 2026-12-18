@@ -380,18 +380,30 @@
   );
   function openDetails(btn, build) { details.open(btn, build); }
 
-  // The Takeaways link opens takeaways.pdf in the same in-site viewer; the link still points to the PDF without JavaScript.
-  const takeawaysLink = document.querySelector('.foot a[href="takeaways.pdf"]');
-  if (takeawaysLink) {
-    takeawaysLink.setAttribute("aria-haspopup", "dialog");
-    takeawaysLink.addEventListener("click", (ev) => {
+  // Both footer PDFs use the page viewer, with direct links for printing or saving.
+  const footerDocs = [
+    { id: "resume", kicker: "Tallon Cummings-Watson", title: "Résumé" },
+    { id: "takeaways", kicker: "Reflection", title: "Three Key Takeaways" }
+  ];
+  for (const doc of footerDocs) {
+    const link = document.querySelector(`.documents a[href="${doc.id}.pdf"]`);
+    if (!link) continue;
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", (ev) => {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
       ev.preventDefault();
-      viewer.open(takeawaysLink, () => viewerCard({
-        kicker: "Reflection",
-        title: "Three Key Takeaways",
-        link: "takeaways.pdf",
-        preview: ["artifacts/previews/takeaways/page-1.jpg"]
-      }));
+      viewer.open(link, () => {
+        const card = viewerCard({
+          ...doc,
+          preview: [`artifacts/previews/${doc.id}/page-1.jpg`]
+        });
+        const pdf = el("a", "vw-open", "Open original PDF");
+        pdf.href = link.href;
+        pdf.target = "_blank";
+        pdf.rel = "noopener noreferrer";
+        card.appendChild(pdf);
+        return card;
+      });
     });
   }
 
