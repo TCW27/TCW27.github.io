@@ -35,9 +35,9 @@ body { font-family: var(--body); line-height: 1.38; }
 }
 
 /* Title tile */
-.tile.title-tile { background: var(--rich-black); border-color: var(--rich-black); color: var(--platinum); justify-content: space-between; }
-.title-tile h1 { margin: 0; font-weight: 700; font-size: 3rem; line-height: 0.95; letter-spacing: -0.035em; color: var(--white); }
-.title-tile .who { margin: 0.9rem 0 0; font-family: var(--display); font-weight: 500; font-size: 1.3rem; line-height: 1.15; }
+.tile.title-tile { container-type: inline-size; background: var(--rich-black); border-color: var(--rich-black); color: var(--platinum); justify-content: space-between; }
+.title-tile h1 { margin: 0; font-weight: 700; font-size: min(2.05em, 10.5cqw); line-height: 1.06; letter-spacing: -0.035em; color: var(--white); }
+.title-tile .who { margin: 0 0 0.45em; font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.9em; line-height: 1.15; }
 .title-tile .role { margin: 0.45rem 0 0; font-size: 0.92rem; }
 .title-tile .certs { margin: 0.2rem 0 0; padding-left: 1.1em; font-size: 0.92rem; }
 .title-tile .mail { margin: 0.8rem 0 0; font-size: 0.92rem; }
@@ -63,9 +63,7 @@ body { font-family: var(--body); line-height: 1.38; }
   background: var(--white);
   border: 1px solid var(--line);
   border-radius: 6px;
-  transition: border-color 0.2s ease;
 }
-article.tile:hover { border-color: var(--yinmn-blue); }
 .tile.summary { background: var(--rich-black); border-color: var(--rich-black); }
 .tile.tint { background: #ccd8e6; border-color: rgb(65 90 119 / 0.35); }
 .tile.blue { background: var(--yinmn-blue); border-color: var(--yinmn-blue); }
@@ -75,9 +73,7 @@ article.tile:hover { border-color: var(--yinmn-blue); }
 .tile.dark .covers li { border-top-color: rgb(224 225 221 / 0.3); }
 .tile.dark .status.built { border-color: rgb(224 225 221 / 0.6); color: var(--platinum); }
 .tile.dark .status.open { background: var(--platinum); color: var(--rich-black); }
-.tile.dark .more:hover { color: var(--white); }
 .tile.dark :focus-visible { outline-color: var(--platinum); }
-article.tile.dark:hover { border-color: var(--silver-lake-blue); }
 .tile.tint .covers li { border-top-color: rgb(65 90 119 / 0.3); }
 
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
@@ -85,7 +81,7 @@ article.tile.dark:hover { border-color: var(--silver-lake-blue); }
   margin: 0;
   font-family: var(--display);
   font-weight: 500;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -96,7 +92,7 @@ article.tile.dark:hover { border-color: var(--silver-lake-blue); }
   border-radius: 3px;
   font-family: var(--display);
   font-weight: 500;
-  font-size: 0.68rem;
+  font-size: 0.76rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -109,7 +105,7 @@ h1, h2 { font-family: var(--display); text-wrap: balance; }
 .tile .what { margin: -0.3rem 0 0.8rem; font-size: 0.88rem; line-height: 1.4; }
 .compact .tile .what { display: none; }
 .covers { list-style: none; margin: 0 0 0.7rem; padding: 0; }
-.covers li { padding: 0.3rem 0; border-top: 1px solid var(--line); font-weight: 600; font-size: 0.95rem; }
+.covers li { padding: 0.3rem 0; border-top: 1px solid var(--line); font-weight: 400; font-size: 1.04rem; }
 .more {
   margin-top: auto;
   align-self: flex-start;
@@ -124,10 +120,7 @@ h1, h2 { font-family: var(--display); text-wrap: balance; }
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
-  transition: transform 0.12s ease;
 }
-.more:hover { color: var(--rich-black); }
-.more:active { transform: scale(0.96); }
 :focus-visible { outline: 3px solid var(--yinmn-blue); outline-offset: 2px; }
 
 /* Summary tile */
@@ -190,11 +183,9 @@ dialog.panel.closing::backdrop { opacity: 0; transition-duration: 0.22s; }
 }
 @media (max-width: 560px) {
   .board { grid-template-columns: minmax(0, 1fr); }
-  .title-tile h1 { font-size: 2.4rem; }
   dialog.panel { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); padding: 1.3em 1em 1em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tile, .more { transition: none; }
   dialog.panel::backdrop { transition: none; }
 }
 
@@ -245,8 +236,7 @@ body.doc { height: auto; background: var(--platinum); }
 @media (max-width: 600px) { .doc-head, .doc-body { padding: 1.1rem; } }
 
 /* ---- Motion: short, ease-out, and off for people who ask for reduced motion ---- */
-.more .arr { display: inline-block; margin-left: 0.35em; transition: transform 0.18s ease-out; }
-.more:hover .arr, article.tile:hover .more .arr { transform: translateX(4px); }
+.more .arr { display: inline-block; margin-left: 0.35em; }
 article.tile.clickable { cursor: pointer; }
 .close { transition: background-color 0.15s ease-out, border-color 0.15s ease-out, transform 0.12s ease-out; }
 .close:active { transform: scale(0.95); }
@@ -255,21 +245,6 @@ article.tile.clickable { cursor: pointer; }
 .panel .links a:active { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Page load: tiles rise in, one after another (about 0.6s for the whole board) */
-  .board > .tile { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 55ms); }
-  .foot { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s backwards; }
-  .title-tile h1 { animation: settle 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-  @keyframes settle { from { opacity: 0; letter-spacing: 0.02em; } }
-
-  /* Hover: cards lift slightly */
-  article.tile { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.2s ease; }
-  article.tile:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgb(13 27 42 / 0.14); }
-  article.tile:active { transform: translateY(-1px) scale(0.995); }
-  .covers li { transition: padding-left 0.18s ease-out; }
-  article.tile:hover .covers li { padding-left: 0.25em; }
-
-  /* Footer links and the skills tile respond too */
   .link { transition: color 0.15s ease-out; }
   .link:hover { color: var(--white); }
 }
@@ -278,6 +253,7 @@ article.tile.clickable { cursor: pointer; }
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
   .board > .title-tile { grid-column: 1; grid-row: 1; }
   .board > #skills { grid-column: 1; grid-row: 2; }
+  .board > article:nth-of-type(-n+3) h2 { min-height: 2lh; }
 }
 
 /* Project card shades: three deeper blues/slates (light text) and three light blue-grays (dark text) */
@@ -306,10 +282,6 @@ article.tile.clickable { cursor: pointer; }
 .card-foot .more { margin-top: 0; }
 .card-icon { flex: none; width: 3.4rem; height: 3.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; color: var(--yinmn-blue); }
 .tile.dark .card-icon { color: var(--platinum); opacity: 0.6; }
-@media (prefers-reduced-motion: no-preference) {
-  .card-icon { transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.2s ease-out; transform-origin: 70% 80%; }
-  article.tile:hover .card-icon { transform: translateY(-3px) rotate(-6deg) scale(1.08); opacity: 0.9; }
-}
 
 /* Large project icon under the "How this was made" button in the details pop-up */
 .dlg-icon { display: block; width: 4.5em; height: 4.5em; margin-top: 1.1em; color: var(--yinmn-blue); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
@@ -326,7 +298,6 @@ dialog.howmade { width: min(86rem, calc(100vw - 3rem)); }
 @media (max-width: 760px) { .hm-cols { columns: 1; } .dlg-icon { display: none; } }
 
 /* Larger text in the info and skills cards so they match the project cards */
-.title-tile .who { font-size: 1.45rem; }
 .title-tile .role, .title-tile .mail, .title-tile .certs { font-size: 1.06rem; line-height: 1.4; }
 .title-tile .role { margin-top: 0.55rem; }
 .summary .tier .tl { font-size: 0.78rem; }
@@ -348,10 +319,6 @@ dialog.howmade { width: min(86rem, calc(100vw - 3rem)); }
   .title-tile { position: relative; }
   .id-foot { display: block; }
   .headshot { position: absolute; right: 1.25rem; bottom: 1rem; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .headshot { transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.2s ease-out; }
-  .title-tile:hover .headshot { transform: scale(1.05); box-shadow: 0 0 0 3px var(--silver-lake-blue); }
 }
 
 /* Phones: contact text may wrap and the portrait shrinks so nothing scrolls sideways */
@@ -383,11 +350,9 @@ dialog.viewer { width: min(92rem, calc(100vw - 2rem)); height: calc(100dvh - 2re
 /* Info card: larger type and even rhythm so the card is filled, not top-heavy */
 /* Sizes are in em of the card, so script.js can scale the whole card down a step (--id-scale) when the portrait needs room. */
 .title-tile { font-size: calc(1rem * var(--id-scale, 1)); }
-.title-tile h1 { font-size: 3.3em; }
-.title-tile .who { font-size: 1.6em; margin-top: 0.45em; }
-.title-tile .role { font-size: 1.14em; line-height: 1.45; margin-top: 0.8em; }
-.title-tile .certs { font-size: 1.14em; line-height: 1.45; margin-top: 0.3em; }
+.title-tile .role { font-size: 1em; line-height: 1.35; margin-top: 0.65em; }
+.title-tile .certs { font-size: 0.95em; line-height: 1.35; margin-top: 0.2em; }
 .title-tile .certs li + li { margin-top: 0.18em; }
-.title-tile .mail { font-size: 1.1em; }
+.title-tile .mail { font-size: 0.98em; overflow-wrap: anywhere; }
 /* Project cards: the label row always takes two lines' height, so every title lines up across the board */
 article.tile .top .where { line-height: 1.35; }

@@ -76,10 +76,11 @@
       h2.id = headingId;
       card.appendChild(h2);
       card.appendChild(el("p", "what", item.summary));
-      card.appendChild(el("p", "label", "What it covers"));
+      card.appendChild(el("p", "label", "Highlights"));
 
       const list = el("ul", "covers");
-      item.covers.forEach((c) => list.appendChild(el("li", "", c.name)));
+      const highlights = item.highlights || item.covers.map(c => c.name);
+      highlights.forEach(point => list.appendChild(el("li", "", point)));
       card.appendChild(list);
 
       const btn = el("button", "more", "View details");
@@ -106,9 +107,6 @@
       board.insertBefore(card, skills);
     });
     if (count) count.textContent = PORTFOLIO.length + " projects";
-
-    // Stagger order for the entrance animation, in reading order.
-    document.querySelectorAll(".board > .tile").forEach((t, i) => t.style.setProperty("--i", i));
 
     if (typeof CREATIVE !== "undefined" && Array.isArray(CREATIVE)) {
       CREATIVE.forEach((c) => {

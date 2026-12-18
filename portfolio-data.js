@@ -6,7 +6,7 @@
 //   summary (40 words max), image (file in images/), imageAlt, link (file in artifacts/ that opens in the browser),
 //   preview (optional list of page images shown in the in-site viewer; used for PDF artifacts so they display on phones too),
 //   howMadeLink (one-page PDF in how-made/), tools, riskAngle (one line on why it matters for tech risk work),
-//   covers (list of { name, desc } shown in the details card), icon (one of the names in ICONS in script.js).
+//   highlights (short points for the board), covers (list of { name, desc } shown in the details card), icon (one of the names in ICONS in script.js).
 // image, link, and howMadeLink are optional. Leave them as "" to hide them.
 
 const PORTFOLIO = [
@@ -27,6 +27,7 @@ const PORTFOLIO = [
     howMadeLink: "how-made/meet-the-dukes.pdf",
     tools: "HTML, CSS, JavaScript, Claude, GitHub",
     riskAngle: "Access control and data quality built in: each club edits only its own page, and an admin flags outdated listings so 494 profiles stay accurate.",
+    highlights: ["Led an eight-person team", "Listed 494 JMU organizations", "Added typo-tolerant search", "Delivered 11 of 14 stories by Sprint 2"],
     covers: [
       { name: "Product ownership", desc: "Ran the backlog and sprint reviews; 11 of 14 stories Done by Sprint 2." },
       { name: "Real data at scale", desc: "Grew from 4 sample profiles to 494 JMU organizations in 12 categories." },
@@ -53,6 +54,7 @@ const PORTFOLIO = [
     howMadeLink: "how-made/teaching-ai-judgment.pdf",
     tools: "Claude, ChatGPT, PowerPoint, Google Forms",
     riskAngle: "Teaches future professionals to treat verification as a documented step and to keep client data out of unapproved tools.",
+    highlights: ["Taught six-part prompts", "Demonstrated citation checks", "Covered AI in recruiting", "Lesson rating of 8/10 from 27 students"],
     covers: [
       { name: "How AI works", desc: "Prediction, tokens, context windows, and when to turn on web search." },
       { name: "Six-part prompt", desc: "Role, audience, task, constraints, format, and success criteria." },
@@ -79,6 +81,7 @@ const PORTFOLIO = [
     howMadeLink: "how-made/business-runs-on-ai.pdf",
     tools: "Claude",
     riskAngle: "Built AI literacy at scale, with source checking and catching flawed AI advice built into every activity.",
+    highlights: ["74 orientation registrations", "Developed workshop materials", "Case study on flawed AI advice", "Included source checks with SIFT"],
     covers: [
       { name: "Reach", desc: "74 registrations plus walk-ons at the first orientation." },
       { name: "Prompt refinement", desc: "Students add context, a task, sources, and output expectations." },
@@ -104,6 +107,7 @@ const PORTFOLIO = [
     howMadeLink: "how-made/monitoring-agents.pdf",
     tools: "Claude, Cowork scheduled tasks, Python, AgentMail",
     riskAngle: "Continuous monitoring with segregation of duties: the agent drafts, a named approver signs off, and every notice is logged.",
+    highlights: ["Daily security patch alerts", "Rate alerts at 5 basis points", "Human approval for memos", "Checks for stale rate data"],
     covers: [
       { name: "Scheduled tasks", desc: "Daily Cowork runs email a one-page PDF summary." },
       { name: "Official sources only", desc: "Microsoft MSRC, Apple, Adobe, Treasury, and New York Fed data." },
@@ -122,7 +126,7 @@ const PORTFOLIO = [
     context: "AI Advisor role",
     status: "Built",
     color: "deep-steel",
-    summary: "A local program that finds and permanently redacts names, SSNs, bank information, and addresses in client PDFs, so the firm can use AI on client documents safely. PDF in, PDF out.",
+    summary: "A local program that finds and permanently redacts names, SSNs, bank information, and addresses in client PDFs, before AI review. Flagged files go to a human reviewer.",
     image: "",
     imageAlt: "",
     link: "artifacts/cpa-redactor-demo.pdf",
@@ -130,6 +134,7 @@ const PORTFOLIO = [
     howMadeLink: "how-made/cpa-redactor.pdf",
     tools: "Claude",
     riskAngle: "A data-protection control that lets a CPA firm adopt AI without sending client PII to a model.",
+    highlights: ["Local PDF processing", "Permanent removal of sensitive text", "Human review of flagged files", "Accuracy tests with synthetic data"],
     covers: [
       { name: "AI-assisted app development", desc: "Claude wrote much of the Windows app code; I decided its look, features, and accessibility." },
       { name: "Privacy by design", desc: "Text is removed, not covered, so AI can't read it. A black box over a PDF isn't enough." },
@@ -156,6 +161,7 @@ const PORTFOLIO = [
     howMadeLink: "how-made/contract-generator.pdf",
     tools: "Claude, Excel VBA, Python",
     riskAngle: "Automates a repetitive client document process and adds a check that stops incomplete contracts from going out.",
+    highlights: ["Five documents from one workbook", "Excel VBA automation", "Checks for missing fields", "Fixed dropped tax form codes"],
     covers: [
       { name: "AI-assisted development", desc: "Built the macros with Claude; tested each change in a Python simulation first." },
       { name: "Token templates", desc: "Word and PowerPoint templates filled from one workbook." },
