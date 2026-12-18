@@ -123,20 +123,19 @@ h1, h2 { font-family: var(--display); text-wrap: balance; }
 }
 :focus-visible { outline: 3px solid var(--yinmn-blue); outline-offset: 2px; }
 
-/* Summary tile */
-/* Center each skill group between its dividers, including the bottom edge. */
+/* Share extra height across four compact skill rows. */
 .tile.summary { padding-bottom: 0; }
-.summary h2 { margin: 0 0 0.8rem; }
+.summary h2 { margin: 0 0 0.55rem; }
 .summary .tier {
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  flex-grow: 1;
-  gap: 0.3rem;
-  padding: 0.75rem 0;
+  gap: 0.2rem;
+  padding: 0.55rem 0;
   border-top: 1px solid rgb(224 225 221 / 0.25);
 }
-.summary .tier p { margin: 0; line-height: 1.45; }
+.summary .tier p { margin: 0; line-height: 1.35; }
 .summary .tier .tl { font-size: 0.8rem; color: var(--platinum); }
 
 /* Footer line */
@@ -153,6 +152,7 @@ h1, h2 { font-family: var(--display); text-wrap: balance; }
   font-size: 0.96rem;
 }
 .foot > * { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1rem; }
+.foot .documents { display: flex; gap: 1rem; align-items: center; }
 .foot .link { display: inline-flex; align-items: center; }
 .foot b { font-family: var(--display); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; margin-right: 0.45rem; }
 .link { min-height: 24px; padding: 0 0.1rem; border: 0; background: none; color: var(--platinum); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }

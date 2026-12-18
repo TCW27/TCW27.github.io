@@ -381,7 +381,7 @@
   function openDetails(btn, build) { details.open(btn, build); }
 
   // The Takeaways link opens takeaways.pdf in the same in-site viewer; the link still points to the PDF without JavaScript.
-  const takeawaysLink = document.querySelector('.takeaways a[href="takeaways.pdf"]');
+  const takeawaysLink = document.querySelector('.foot a[href="takeaways.pdf"]');
   if (takeawaysLink) {
     takeawaysLink.setAttribute("aria-haspopup", "dialog");
     takeawaysLink.addEventListener("click", (ev) => {
