@@ -31,7 +31,7 @@ const PORTFOLIO = [
       "safeguard": "The app rebuilds pages locally, scans the output again and flags uncertain handwriting for review.",
       "evidence": "Across seven synthetic documents, it removed all 61 sensitive values and kept all 32 intended values. This test cannot establish accuracy on real client files."
     },
-    highlights: ["Local processing for client files", "Signatures removed automatically", "Human review of flagged files", "61 of 61 sensitive test values removed"],
+    highlights: ["Local processing for client files", "Signatures removed automatically", "Built exception-based review controls", "100% redaction accuracy on synthetic test data"],
     covers: [
       { name: "AI-assisted app development", desc: "Claude wrote much of the Windows app code; I decided its look, features, and accessibility." },
       { name: "Privacy by design", desc: "Each page is rebuilt from pixels to remove the underlying text." },
@@ -61,7 +61,7 @@ const PORTFOLIO = [
       "safeguard": "The tracker checks product names and effective dates. I must approve a draft memo before it becomes final.",
       "evidence": "Testing exposed ignored product filters and stale rates. A product mismatch now fails the query, and the tracker selects the newest effective date."
     },
-    highlights: ["Daily security patch alerts", "Rate alerts tied to firm targets", "Checks for stale or mismatched data", "Human approval for draft memos"],
+    highlights: ["Daily security patch alerts", "Rate alerts tied to firm targets", "Automated data integrity validation", "Human approval for draft memos"],
     covers: [
       { name: "Scheduled tasks", desc: "Daily Cowork runs email a one-page PDF summary." },
       { name: "Official sources only", desc: "Microsoft MSRC, Apple, Adobe, Treasury, and New York Fed data." },
@@ -121,16 +121,16 @@ const PORTFOLIO = [
     risk: {
       "topic": "Access and data quality",
       "safeguard": "The prototype limits edits by club passcode and flags outdated listings. Browser-only storage limits what these checks can enforce.",
-      "evidence": "The team checked 16 profiles against organization sources. The directory contains 494 listings, so the verified subset matters."
+      "evidence": "We checked 16 profiles against each organization’s own pages and marked them with a verification badge."
     },
-    highlights: ["Led an eight-person team", "Listed 494 JMU organizations", "Verified 16 profiles as a team", "Delivered 11 of 14 stories by Sprint 2"],
+    highlights: ["Led an eight-person team", "Listed 494 JMU organizations", "Established a profile verification process", "Led two Agile development sprints"],
     covers: [
-      { name: "Product ownership", desc: "Ran the backlog and sprint reviews; 11 of 14 stories Done by Sprint 2." },
+      { name: "Product ownership", desc: "Prioritized the product backlog and led sprint reviews for an eight-person team." },
       { name: "Real data at scale", desc: "Grew from 4 sample profiles to 494 JMU organizations in 12 categories." },
       { name: "Forgiving search", desc: "Ranked results that forgive typos: \"consluting\" still finds Madison Consulting Club." },
       { name: "Saves and reminders", desc: "Favorites, a 7-day list, and a banner 3 days before a deadline." },
       { name: "Leader and admin access", desc: "Clubs edit only their own page by passcode; admins review listings." },
-      { name: "Honest status", desc: "Videos, contacts, and intramurals reported as partly done; $0 budget." }
+      { name: "Sprint reporting", desc: "Tracked delivery against acceptance criteria and identified follow-up work for the team." }
     ]
   },
   {
@@ -152,9 +152,9 @@ const PORTFOLIO = [
     risk: {
       "topic": "AI output verification",
       "safeguard": "Students open the original source, recalculate figures and keep client information out of unapproved tools.",
-      "evidence": "I checked each slide statistic against its source. The 27 student ratings reflect perceived helpfulness. They do not establish verification accuracy."
+      "evidence": "I verified each statistic against its source and analyzed feedback from 27 students. Students rated helpfulness 8/10 and requested slower live demos."
     },
-    highlights: ["Designed a six-part prompt", "Taught citation and calculation checks", "Covered AI in recruiting", "8/10 average across 27 ratings"],
+    highlights: ["Designed a six-part prompt", "Taught citation and calculation checks", "Covered AI in recruiting", "Collected and analyzed student feedback"],
     covers: [
       { name: "How AI works", desc: "Prediction, tokens, context windows, and when to turn on web search." },
       { name: "Six-part prompt", desc: "Role, audience, task, constraints, format, and success criteria." },

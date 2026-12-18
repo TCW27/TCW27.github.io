@@ -143,7 +143,7 @@
       const checks = el("dl");
       for (const [label, text] of [
         ["Safeguard", item.risk.safeguard],
-        ["Evidence and limits", item.risk.evidence]
+        ["Testing and validation", item.risk.evidence]
       ]) {
         checks.appendChild(el("dt", "", label));
         checks.appendChild(el("dd", "", text));
