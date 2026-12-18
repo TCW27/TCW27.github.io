@@ -5,7 +5,7 @@
 //   context (shown after use), status ("Built", "Completed", or "Ongoing"), color (dark: "deep-steel", "steel", "slate"; light: "sky", "mist", "fog"),
 //   summary (40 words max), image (file in images/), imageAlt, link (file in artifacts/ that opens in the browser),
 //   preview (optional list of page images shown in the in-site viewer; used for PDF artifacts so they display on phones too),
-//   howMadeLink (one-page PDF in how-made/), tools, risk (topic, exposure, safeguard and evidence),
+//   howMadeLink (one-page PDF in how-made/), tools, risk (topic, safeguard and evidence),
 //   highlights (short points for the board), covers (list of { name, desc } shown in the details card), icon (one of the names in ICONS in script.js).
 // image, link, and howMadeLink are optional. Leave them as "" to hide them.
 
@@ -28,7 +28,6 @@ const PORTFOLIO = [
     tools: "Claude",
     risk: {
       "topic": "Client confidentiality",
-      "exposure": "An opaque box can leave the underlying text readable. Other details can still identify a client.",
       "safeguard": "The app rebuilds pages locally, scans the output again and flags uncertain handwriting for review.",
       "evidence": "Across seven synthetic documents, it removed all 61 sensitive values and kept all 32 intended values. This test cannot establish accuracy on real client files."
     },
@@ -59,7 +58,6 @@ const PORTFOLIO = [
     tools: "Claude, Cowork scheduled tasks, Python, AgentMail",
     risk: {
       "topic": "Monitoring and approval",
-      "exposure": "Stale rates or unrelated patch records can trigger the wrong decision.",
       "safeguard": "The tracker checks product names and effective dates. I must approve a draft memo before it becomes final.",
       "evidence": "Testing exposed ignored product filters and stale rates. A product mismatch now fails the query, and the tracker selects the newest effective date."
     },
@@ -91,7 +89,6 @@ const PORTFOLIO = [
     tools: "Claude, Excel VBA, Python",
     risk: {
       "topic": "Document accuracy",
-      "exposure": "One missing input can carry through to every document in a package.",
       "safeguard": "The macro validates inputs before generation and warns about unfilled placeholders before saving.",
       "evidence": "A test flagged an outdated start date. I also fixed a renewal step that dropped numeric tax form codes such as 1040."
     },
@@ -123,7 +120,6 @@ const PORTFOLIO = [
     tools: "HTML, CSS, JavaScript, Claude, GitHub",
     risk: {
       "topic": "Access and data quality",
-      "exposure": "Unauthorized edits or outdated listings can send students to the wrong contact.",
       "safeguard": "The prototype limits edits by club passcode and flags outdated listings. Browser-only storage limits what these checks can enforce.",
       "evidence": "The team checked 16 profiles against organization sources. The directory contains 494 listings, so the verified subset matters."
     },
@@ -155,7 +151,6 @@ const PORTFOLIO = [
     tools: "Claude, ChatGPT, PowerPoint, Google Forms",
     risk: {
       "topic": "AI output verification",
-      "exposure": "Plausible answers can contain invented citations or incorrect figures.",
       "safeguard": "Students open the original source, recalculate figures and keep client information out of unapproved tools.",
       "evidence": "I checked each slide statistic against its source. The 27 student ratings reflect perceived helpfulness. They do not establish verification accuracy."
     },
@@ -187,7 +182,6 @@ const PORTFOLIO = [
     tools: "Claude",
     risk: {
       "topic": "Business decision risk",
-      "exposure": "An AI recommendation can overstate profit by treating additional sales as earnings.",
       "safeguard": "Students check a survey claim against the original report and recalculate contribution after discounts and variable costs.",
       "evidence": "I planted two errors in the exercise. The cited report lacked the JMU statistic, and the draft counted $48 of sales as profit."
     },

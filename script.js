@@ -142,7 +142,6 @@
       risk.appendChild(el("h3", "", "Technology risk · " + item.risk.topic));
       const checks = el("dl");
       for (const [label, text] of [
-        ["What could go wrong", item.risk.exposure],
         ["Safeguard", item.risk.safeguard],
         ["Evidence and limits", item.risk.evidence]
       ]) {
@@ -174,7 +173,7 @@
 
     if (item.tools) {
       const tools = el("p", "tools-line");
-      tools.appendChild(el("b", "", "Tools · "));
+      tools.appendChild(el("b", "", "Tools: "));
       tools.appendChild(document.createTextNode(item.tools));
       main.appendChild(tools);
     }
@@ -182,7 +181,7 @@
     if (item.link || item.howMadeLink) {
       const links = el("div", "links");
       if (item.link) {
-        const v = el("a", "", "View materials");
+        const v = el("a", "", "View artifact");
         v.href = item.link;
         v.setAttribute("aria-haspopup", "dialog");
         // Opens the artifact inside the site in a viewer pop-up; the link still works as a normal page without JavaScript.
@@ -205,7 +204,8 @@
       main.appendChild(links);
     }
 
-
+    const bigIcon = iconSvg(item.icon, "dlg-icon");
+    if (bigIcon) main.appendChild(bigIcon);
     return frag;
   }
 
