@@ -4,6 +4,7 @@
    ========================================================= */
 :root {
   color-scheme: light;
+  --spot: url("../img/banner.jpg");
   --ink: #2a2333;
   --muted: #635c6e;
   --line: #e4dfea;
@@ -30,7 +31,7 @@ img { max-width: 100%; }
 .banner {
   background:
     linear-gradient(90deg, rgba(40, 0, 80, .86) 0%, rgba(45, 0, 90, .62) 38%, rgba(45, 0, 90, .12) 72%, rgba(45, 0, 90, .06) 100%),
-    url("../img/banner.jpg") 18% 26% / cover no-repeat,
+    var(--spot) 18% 26% / cover no-repeat,
     var(--purple-deep);
 }
 .banner .wrap { min-height: 188px; align-items: flex-start; padding: 22px 24px 26px; }
@@ -42,7 +43,7 @@ img { max-width: 100%; }
 .crumbs a { color: #fff; }
 body:not([data-page="home"]) .banner { background:
     linear-gradient(90deg, rgba(40, 0, 80, .9) 0%, rgba(45, 0, 90, .74) 45%, rgba(45, 0, 90, .3) 78%, rgba(45, 0, 90, .12) 100%),
-    url("../img/banner.jpg") 18% 26% / cover no-repeat, var(--purple-deep); }
+    var(--spot) 18% 26% / cover no-repeat, var(--purple-deep); }
 [data-page="home"] .crumbs { display: none; }
 [data-page="home"] .banner .wrap { min-height: 400px; justify-content: center; padding-bottom: 92px; }
 [data-page="home"] .banner h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; max-width: 9em; }
@@ -196,7 +197,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .nav { gap: 0 22px; }
   .banner, body:not([data-page="home"]) .banner { background:
     linear-gradient(180deg, rgba(40, 0, 80, .5), rgba(40, 0, 80, .72)),
-    url("../img/banner.jpg") 52% 26% / cover no-repeat, var(--purple-deep); }
+    var(--spot) 52% 26% / cover no-repeat, var(--purple-deep); }
   .banner .wrap { min-height: 150px; padding: 16px 16px 20px; }
   [data-page="home"] .banner .wrap { min-height: 290px; padding-bottom: 76px; }
   .page-sub { font-size: 1.08rem; }
@@ -296,3 +297,31 @@ main > .event-list .event { border: 0; border-bottom: 1px solid var(--line); pad
 .similar-card, .similar-card:hover { border: 0; }
 .similar-card:hover strong { text-decoration: underline; }
 .banner h1, .page-sub { text-shadow: 0 1px 2px rgba(20, 0, 45, .6); }
+
+/* ---------- Campus photo for each page ---------- */
+[data-spot="quad"] { --spot: url("../img/banners/quad.jpg"); }
+[data-spot="urec"] { --spot: url("../img/banners/urec.jpg"); }
+[data-spot="arboretum"] { --spot: url("../img/banners/arboretum.jpg"); }
+[data-spot="isat"] { --spot: url("../img/banners/isat.jpg"); }
+[data-spot="sunset"] { --spot: url("../img/banners/sunset.jpg"); }
+[data-spot="hartman"] { --spot: url("../img/banners/hartman.jpg"); }
+[data-spot="forbes"] { --spot: url("../img/banners/forbes.jpg"); }
+.banner { position: relative; }
+.page-spot { position: absolute; right: 0; bottom: 0; margin: 0; padding: 4px 12px; background: rgba(35, 0, 70, .82); color: #fff; font-size: .88rem; }
+@media (max-width: 780px) {
+  .page-spot { display: none; }
+  .crumbs { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav { position: relative; }
+}
+
+/* ---------- Menu centred; still scrolls from the left on phones ---------- */
+.nav a:first-child { margin-left: auto; }
+.nav a:last-child { margin-right: auto; }
+
+/* ---------- Deliberate line breaks ---------- */
+.page-sub { max-width: 36em; }
+.page-sub span { display: block; text-wrap: balance; }
+.nowrap { white-space: nowrap; }
+p, li, dd, figcaption { text-wrap: pretty; }
+.intro, .signin-card .meta, .how p { text-wrap: balance; }
+.related a, .fav, .linkbtn { white-space: nowrap; }

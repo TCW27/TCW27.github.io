@@ -477,7 +477,7 @@
     $("#cat-list").innerHTML =
       `<li><button type="button" data-category="" class="${filters.category ? "" : "on"}" aria-pressed="${!filters.category}">All <span class="n">${total}</span></button></li>` +
       `<li class="cat-verified"><button type="button" data-category="${esc(VERIFIED)}" class="${filters.category === VERIFIED ? "on" : ""}" aria-pressed="${filters.category === VERIFIED}" ${counts[VERIFIED] ? "" : "data-empty"}><span><span class="vcheck" aria-hidden="true">✓</span> Verified <span class="sr-only">by our team</span></span> <span class="n">${counts[VERIFIED] || 0}</span></button></li>` +
-      CATEGORIES.map((c) => `<li><button type="button" data-category="${esc(c)}" class="${c === filters.category ? "on" : ""}" aria-pressed="${c === filters.category}" ${counts[c] ? "" : "data-empty"}>${esc(c)} <span class="n">${counts[c] || 0}</span></button></li>`).join("");
+      CATEGORIES.map((c) => `<li><button type="button" data-category="${esc(c)}" class="${c === filters.category ? "on" : ""}" aria-pressed="${c === filters.category}" ${counts[c] ? "" : "data-empty"}><span>${esc(c).replace("Pre-Professional", `<span class="nowrap">Pre-Professional</span>`)}</span> <span class="n">${counts[c] || 0}</span></button></li>`).join("");
     $$(".chip[data-interest]").forEach((b) => { const on = filters.interests.has(b.dataset.interest); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     $("#int-count").textContent = filters.interests.size || "";
     $("#sort").value = filters.sort;
@@ -612,7 +612,7 @@
           <div class="section-head"><h2>What being a member looks like</h2></div>
           <p>${notListed(o.dayToDay)}</p>
           <dl class="facts-list">
-            <dt>Membership requirements</dt><dd>${notListed(o.requirements)}</dd>
+            <dt>Requirements</dt><dd>${notListed(o.requirements)}</dd>
             <dt>Time commitment</dt><dd>${notListed(o.timeCommitment)}</dd>
             ${o.dues ? `<dt>Dues</dt><dd>${esc(o.dues)}</dd>` : ""}
             ${o.chapter ? `<dt>Chapter</dt><dd>${esc(o.chapter)}${o.established ? `, at JMU since ${esc(o.established)}` : ""}${o.founded ? ` (founded ${esc(o.founded)})` : ""}</dd>` : ""}
@@ -911,7 +911,7 @@
         <div class="event-body">
           <span class="etype">${esc(e.type || "Meet the Org")}</span>
           <h3>${esc(e.title)}</h3>
-          <p class="meta">${eventWhen(e)} · ${esc(e.location)}</p>
+          <p class="meta">${eventWhen(e)}<br>${esc(e.location)}</p>
           ${showHost ? `<p class="meta">Hosted by ${o ? `<a href="#/org/${esc(o.id)}">${esc(o.name)}</a>` : esc(e.host || "a JMU organization")}</p>` : ""}
           ${e.description ? `<p>${esc(e.description)}</p>` : ""}
           <p class="actions-row">
@@ -925,7 +925,7 @@
   // ---------- Other student pages ----------
   const evFilter = { type: "" };
   function viewEvents() {
-    setChrome("Recruitment & Meet the Org Events", [["Events"]]);
+    setChrome("Recruitment & Meet\u00a0the\u00a0Org\u00a0Events", [["Events"]]);
     const upcoming = EVENTS.filter((e) => isUpcoming(e) && (!evFilter.type || e.type === evFilter.type)).sort((a, b) => new Date(a.date) - new Date(b.date));
     return `
       <p class="intro">Recruitment events and open meetings where you can meet current members before you join. Most groups recruit at the start of each semester, so check back in January for more.</p>
@@ -1175,6 +1175,15 @@
     else box.innerHTML = `<a href="#/leaders">Leader sign in</a>`;
   }
 
+  // A well-known campus spot behind the title of each page (photos from jmu.edu).
+  const SPOTS = {
+    wilson: "Wilson Hall and the Quad", quad: "Students on the Quad", urec: "University Recreation Center (UREC)",
+    arboretum: "Edith J. Carrier Arboretum", isat: "East Campus and the ISAT building", sunset: "Campus and the mountains at sunset",
+    hartman: "College of Business, Hartman and Showker halls", forbes: "Forbes Center for the Performing Arts",
+  };
+  const PAGE_SPOT = { events: "quad", intramurals: "urec", favorites: "arboretum", leaders: "isat", manage: "isat", admin: "isat", about: "sunset" };
+  const CATEGORY_SPOT = { "College of Business": "hartman", "Club Sports": "urec", "Intramural Sports": "urec", "Health & Wellness": "urec", "Arts, Music & Media": "forbes" };
+
   function render() {
     const { route, id, params } = parseHash();
     if (editing && !(route === "org" && id === editing.id && params.get("edit"))) editing = null;
@@ -1217,7 +1226,10 @@
     $("#page-title").textContent = chrome.title;
     // Lets the stylesheet give each kind of page its own banner.
     document.body.dataset.page = route === "" ? "home" : route === "org" ? (editing ? "edit" : $(".profile-top") ? "org" : "other") : "other";
-    $("#page-sub").textContent = route === "" ? `${ORGS.length} clubs, teams and chapters. Search for what you love and meet the people who love it too.` : "";
+    $("#page-sub").innerHTML = route === "" ? `<span>${ORGS.length} clubs, teams and chapters.</span> <span>Search for what you love and meet the people who love it too.</span>` : "";
+    const spot = (route === "org" ? CATEGORY_SPOT[orgById(id)?.category] : PAGE_SPOT[route]) || "wilson";
+    document.body.dataset.spot = spot;
+    $("#page-spot").textContent = `${SPOTS[spot]}. Photo: JMU`;
     document.title = route === "" ? "Meet the Dukes" : `${chrome.title} | Meet the Dukes`;
     $("#crumbs").innerHTML = [["Meet the Dukes", "#/"], ...chrome.crumbs]
       .map(([label, href], i, all) => (href && i < all.length - 1 ? `<a href="${href}">${esc(label)}</a>` : `<span aria-current="${i === all.length - 1 ? "page" : "false"}">${esc(label)}</span>`))
@@ -1229,6 +1241,8 @@
       on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
     $("#fav-count").textContent = state.favorites.orgs.length + state.favorites.events.length || "";
+    const bar = $(".nav"), tab = $(".nav a.active");
+    if (bar && tab && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
     renderAccount();
     renderReminderBanner();
     observeReveals();
