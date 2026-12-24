@@ -26,6 +26,9 @@
   };
 
 
+  // Shades that need light text; every other shade uses dark text.
+  const DARK_SHADES = ["navy", "deep-steel", "steel", "slate"];
+
   if (typeof PORTFOLIO === "undefined" || !Array.isArray(PORTFOLIO)) {
     const msg = document.createElement("p");
     msg.className = "tile";
@@ -54,15 +57,32 @@
     return svg;
   }
 
+  function shadeClass(color) {
+    const shade = color || "mist";
+    return "shade " + shade + (DARK_SHADES.includes(shade) ? " dark" : "");
+  }
+
+  // Pop-up header: a band in the project's own shade with the context line, title, and an optional icon.
+  function popupHead(where, title, titleId, color, icon) {
+    const head = el("div", "p-head " + shadeClass(color || "navy"));
+    const text = el("div");
+    text.appendChild(el("p", "where", where));
+    const h2 = el("h2", "", title);
+    h2.id = titleId;
+    text.appendChild(h2);
+    head.appendChild(text);
+    if (icon) head.appendChild(icon);
+    return head;
+  }
+
   function whereLine(item) {
-    return item.context ? item.use + " · " + item.context : item.use;
+    const line = item.context ? item.use + " · " + item.context : item.use;
+    return line.replace(/ · /g, "\u00a0· "); // keep the dot with the words before it when the line wraps
   }
 
   function buildBoard() {
-    const darkColors = ["blue", "navy", "deep-steel", "steel", "slate"];
     PORTFOLIO.forEach((item, i) => {
-      const color = item.color || "light";
-      const card = el("article", "tile " + color + (darkColors.includes(color) ? " dark" : ""));
+      const card = el("article", "tile " + shadeClass(item.color));
       card.id = item.id;
       const headingId = "t-" + item.id;
       card.setAttribute("aria-labelledby", headingId);
@@ -123,12 +143,9 @@
   // Contents of a project's details card.
   function projectCard(item) {
     const frag = document.createDocumentFragment();
-    frag.appendChild(el("p", "where", whereLine(item) + " · " + item.status + " · " + item.week));
-    const h2 = el("h2", "", item.title);
-    h2.id = "dlg-title";
-    frag.appendChild(h2);
+    frag.appendChild(popupHead(whereLine(item) + " · " + item.status + " · " + item.week, item.title, "dlg-title", item.color));
 
-    const grid = el("div", "dlg-grid");
+    const grid = el("div", "p-body dlg-grid");
     const main = el("div", "dlg-main");
     const side = el("div", "dlg-side");
     grid.appendChild(main);
@@ -213,13 +230,8 @@
   function howMadeCard(item) {
     const hm = HOW_MADE[item.id];
     const frag = document.createDocumentFragment();
-    frag.appendChild(el("p", "where", "How this was made \u00b7 " + whereLine(item)));
-    const h2 = el("h2", "", item.title);
-    h2.id = "hm-title";
-    frag.appendChild(h2);
-    const hmIcon = iconSvg(item.icon, "hm-icon");
-    if (hmIcon) frag.appendChild(hmIcon);
-    const text = el("div", "hm-text");
+    frag.appendChild(popupHead("How this was made \u00b7 " + whereLine(item), item.title, "hm-title", item.color, iconSvg(item.icon, "hm-icon")));
+    const text = el("div", "p-body");
     if (hm.lede) text.appendChild(el("p", "hm-lede", hm.lede));
     const cols = el("div", "hm-cols");
     cols.innerHTML = hm.html;
@@ -231,10 +243,7 @@
   // Contents of the artifact viewer: the artifact shown in a frame, plus a plain link as a fallback.
   function viewerCard(item) {
     const frag = document.createDocumentFragment();
-    frag.appendChild(el("p", "where", item.kicker || "Artifact \u00b7 " + whereLine(item)));
-    const h2 = el("h2", "", item.title);
-    h2.id = "vw-title";
-    frag.appendChild(h2);
+    frag.appendChild(popupHead(item.kicker || "Artifact \u00b7 " + whereLine(item), item.title, "vw-title", item.color));
     if (Array.isArray(item.preview) && item.preview.length) {
       // PDF artifacts: show their pages as images so they display in every browser, phones included.
       const pages = el("div", "vw-frame vw-pages");
@@ -260,11 +269,10 @@
 
   function creativeCard(c) {
     const frag = document.createDocumentFragment();
-    frag.appendChild(el("p", "where", "Creative project"));
-    const h2 = el("h2", "", c.title);
-    h2.id = "dlg-title";
-    frag.appendChild(h2);
-    frag.appendChild(el("p", "what", c.summary));
+    frag.appendChild(popupHead("Creative project", c.title, "dlg-title"));
+    const text = el("div", "p-body");
+    text.appendChild(el("p", "what", c.summary));
+    frag.appendChild(text);
     return frag;
   }
 
@@ -301,6 +309,12 @@
       }
       // Last resort on very small screens: allow scrolling rather than unreadable text.
       if (dialog.scrollHeight > dialog.clientHeight + 1) dialog.classList.add("scrolls");
+      // On phones the body scrolls under a fixed header, so let keyboard users focus it.
+      const part = content.querySelector(".p-body");
+      if (part) {
+        if (part.scrollHeight > part.clientHeight + 1) part.tabIndex = 0;
+        else part.removeAttribute("tabindex");
+      }
     }
 
     function open(btn, build) {
@@ -321,7 +335,7 @@
       const from = toButton(btn);
       if (!from) return;
       anim = dialog.animate(
-        [{ transform: from, opacity: 0.6, borderRadius: "3px" }, { transform: "none", opacity: 1, borderRadius: "8px" }],
+        [{ transform: from, opacity: 0.6, borderRadius: "6px" }, { transform: "none", opacity: 1, borderRadius: "14px" }],
         { duration: 420, easing: POP }
       );
       // Content arrives in reading order just after the card lands.
@@ -415,25 +429,27 @@
   // Measures layout with offsetTop/offsetHeight, which ignore the entrance animation's transforms.
   const foot = document.querySelector(".foot");
   const page = document.querySelector(".page");
-  // Give every label row in a board row the same height, so project titles line up across the row.
-  function equalizeTops() {
-    const tops = Array.from(document.querySelectorAll("article.tile .top"));
-    tops.forEach((t) => { t.style.minHeight = ""; });
+  // Give the label row, title, and summary the same height across a board row, so every line of cards lines up.
+  function equalizeRows() {
+    const cards = Array.from(document.querySelectorAll("article.tile"));
+    const parts = [".top", "h2", ".what"];
+    cards.forEach((c) => parts.forEach((p) => { c.querySelector(p).style.minHeight = ""; }));
     if (!oneScreen.matches) return;
     const rows = new Map();
-    tops.forEach((t) => {
-      const key = Math.round(t.closest(".tile").offsetTop);
+    cards.forEach((c) => {
+      const key = Math.round(c.offsetTop);
       if (!rows.has(key)) rows.set(key, []);
-      rows.get(key).push(t);
+      rows.get(key).push(c);
     });
-    rows.forEach((group) => {
-      const h = Math.max(...group.map((t) => t.offsetHeight));
-      group.forEach((t) => { t.style.minHeight = h + "px"; });
-    });
+    rows.forEach((group) => parts.forEach((p) => {
+      const nodes = group.map((c) => c.querySelector(p));
+      const h = Math.max(...nodes.map((n) => n.offsetHeight));
+      nodes.forEach((n) => { n.style.minHeight = h + "px"; });
+    }));
   }
 
   function fits() {
-    equalizeTops();
+    equalizeRows();
     const padBottom = parseFloat(getComputedStyle(page).paddingBottom) || 0;
     if (foot.offsetTop + foot.offsetHeight + padBottom > window.innerHeight + 1) return false;
     return Array.from(document.querySelectorAll(".tile")).every((t) => {
@@ -455,11 +471,12 @@
       if (fits()) { best = mid; lo = mid; } else { hi = mid; }
     }
     root.style.fontSize = best + "px";
+    equalizeRows(); // the last size tried is not always the one chosen, so measure the rows again
     return best;
   }
   function fit() {
     document.body.classList.remove("compact");
-    if (!oneScreen.matches) { root.style.fontSize = ""; equalizeTops(); placePortrait(); return; }
+    if (!oneScreen.matches) { root.style.fontSize = ""; equalizeRows(); placePortrait(); return; }
     if (search(9, 26) < 12.5) {
       document.body.classList.add("compact");
       search(9, 26);
@@ -487,12 +504,14 @@
           q.right > r.left - 6 && q.left < r.right + 6 && q.bottom > r.top - 6 && q.top < r.bottom + 6);
       });
     };
-    // Prefer the larger card text; step it down a little only if no portrait size fits beside it.
-    for (const scale of [1, 0.94, 0.88]) {
-      card.style.setProperty("--id-scale", scale);
-      for (const size of [6.4, 5.6, 4.8, 4]) {
-        img.style.width = img.style.height = size + "rem";
-        if (!overlaps()) return;
+    // Try a large portrait first, stepping the card text down a little to make room; then smaller portraits.
+    for (const sizes of [[8.2, 7.4, 6.4], [5.6, 4.8, 4]]) {
+      for (const scale of [1, 0.97, 0.94]) {
+        card.style.setProperty("--id-scale", scale);
+        for (const size of sizes) {
+          img.style.width = img.style.height = size + "rem";
+          if (!overlaps()) return;
+        }
       }
     }
     card.style.setProperty("--id-scale", 1);
