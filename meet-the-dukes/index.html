@@ -7,8 +7,9 @@
   <meta name="description" content="Discover and connect with JMU clubs, organizations, Greek life and sports teams.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=7">
+  <link rel="stylesheet" href="css/refresh.css?v=7">
 </head>
 <body>
   <a class="skip" href="#app">Skip to content</a>
@@ -16,29 +17,28 @@
     <div class="topbar">
       <div class="wrap topbar-inner">
         <a class="brand" href="#/">Meet the Dukes</a>
+        <nav class="nav" aria-label="Main">
+          <a href="#/">Organizations</a>
+          <a href="#/events">Events</a>
+          <a href="#/intramurals">Intramurals</a>
+          <a href="#/favorites">My Favorites <span id="fav-count" class="badge"></span></a>
+          <a href="#/leaders">For Leaders</a>
+          <a href="#/about">About</a>
+        </nav>
         <div id="account" class="account"></div>
       </div>
     </div>
-    <nav class="navbar" aria-label="Main">
-      <div class="wrap nav">
-        <a href="#/">Organizations</a>
-        <a href="#/events">Events</a>
-        <a href="#/intramurals">Intramurals</a>
-        <a href="#/favorites">My Favorites <span id="fav-count" class="badge"></span></a>
-        <a href="#/leaders">For Leaders</a>
-        <a href="#/about">About</a>
-      </div>
-    </nav>
     <div class="banner">
-      <div class="wrap"><h1 id="page-title">Find Your People at JMU</h1></div>
+      <div class="wrap">
+        <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+        <h1 id="page-title">Find Your People at JMU</h1>
+        <p id="page-sub" class="page-sub"></p>
+      </div>
     </div>
   </header>
 
   <div id="reminder-banner" class="reminder-banner" role="status" hidden></div>
 
-  <div class="wrap">
-    <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
-  </div>
   <main id="app" class="wrap" tabindex="-1"></main>
 
   <aside class="contact-strip" aria-label="Questions">
@@ -90,6 +90,6 @@
   <script src="js/access.js"></script>
   <script src="js/sha256.js"></script>
   <script src="js/search.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

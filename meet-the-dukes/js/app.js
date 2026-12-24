@@ -633,14 +633,14 @@
               <dt>How to register</dt><dd>${esc(o.intramural.registration)}</dd>
             </dl>` : ""}
 
+          <div id="photo-slot" class="photo-slot"></div>
+
           <div class="section-head"><h2>Get in touch</h2></div>
           ${contactHtml(o)}
         </div>
 
         <div>
           <div class="video" id="media-slot" data-org="${esc(o.id)}">${mediaHtml(o)}</div>
-          <div id="photo-slot" class="photo-slot"></div>
-
           <div class="tabbox">
             <span class="tab">How to join</span>
             <div class="tab-body">
@@ -958,17 +958,17 @@
     return `
       <p class="intro">Intramurals are a low-pressure way to stay active and meet people. Put a team together with friends, or sign up as a free agent and get placed on one. Want to compete against other schools? Browse the <a href="#/?c=${encodeURIComponent("Club Sports")}">${clubs} club sports</a>.</p>
       <div class="table-wrap">
-      <table>
+      <table class="stack-table">
         <thead><tr><th>Sport</th><th>Season</th><th>Format</th><th>Free agents</th><th>Registration closes</th><th><span class="sr-only">Save</span></th></tr></thead>
         <tbody>
           ${teams.map((t) => {
             const close = t.recruitment[0];
             return `<tr>
               <td><a href="#/org/${esc(t.id)}">${esc(t.name)}</a></td>
-              <td>${esc(t.intramural?.season)}</td>
-              <td>${esc(t.intramural?.format)}</td>
-              <td>${t.intramural?.freeAgents ? "Yes" : "No"}</td>
-              <td>${close ? fmtDay(close.date) : "To be announced"}</td>
+              <td data-l="Season">${esc(t.intramural?.season)}</td>
+              <td data-l="Format">${esc(t.intramural?.format)}</td>
+              <td data-l="Free agents">${t.intramural?.freeAgents ? "Yes" : "No"}</td>
+              <td data-l="Registration closes">${close ? fmtDay(close.date) : "To be announced"}</td>
               <td>${favButton("orgs", t.id)}</td>
             </tr>`;
           }).join("")}
@@ -1215,6 +1215,9 @@
     }
 
     $("#page-title").textContent = chrome.title;
+    // Lets the stylesheet give each kind of page its own banner.
+    document.body.dataset.page = route === "" ? "home" : route === "org" ? (editing ? "edit" : $(".profile-top") ? "org" : "other") : "other";
+    $("#page-sub").textContent = route === "" ? `${ORGS.length} clubs, teams and chapters. Search for what you love and meet the people who love it too.` : "";
     document.title = route === "" ? "Meet the Dukes" : `${chrome.title} | Meet the Dukes`;
     $("#crumbs").innerHTML = [["Meet the Dukes", "#/"], ...chrome.crumbs]
       .map(([label, href], i, all) => (href && i < all.length - 1 ? `<a href="${href}">${esc(label)}</a>` : `<span aria-current="${i === all.length - 1 ? "page" : "false"}">${esc(label)}</span>`))
