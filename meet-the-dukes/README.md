@@ -96,7 +96,8 @@ Organizations, events and photos were collected from JMU's public student organi
 - **487 organizations:** every student-run organization, club sport and Greek chapter in JMU's directory, plus 2 intramural leagues. University offices and departments are left out.
   - The first 60, with hand-edited descriptions, are in `js/data.js` and `js/orgs-more.js`.
   - The other 426 are in `js/orgs-directory.js`, trimmed automatically from what each group wrote. Fix any that read oddly there.
-- **12 categories:** College of Business, Greek Life, Club Sports, Intramural Sports, Professional & Pre-Professional, Academic & Honor Societies, Arts, Music & Media, Cultural & Identity, Faith & Spirituality, Health & Wellness, Service & Advocacy, and Special Interest & Social.
+- **All 7 JMU colleges** as their own filter (`js/colleges.js`), so each college is listed the same way.
+- **11 categories:** Greek Life, Club Sports, Intramural Sports, Professional & Pre-Professional, Academic & Honor Societies, Arts, Music & Media, Cultural & Identity, Faith & Spirituality, Health & Wellness, Service & Advocacy, and Special Interest & Social.
 - **Logos** in `img/logos/`, named by BeInvolved club ID.
 - **Photos** in `img/photos/` from past Student Org Nights and the College of Business org fair, plus a campus photo in `img/banner.jpg`.
 - **Events:** only **Recruitment** and **Meet the Org** events are listed. The leader form only offers those two types.

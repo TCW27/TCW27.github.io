@@ -25,7 +25,7 @@
   let ORGS = [], EVENTS = [], INDEX = null, BY_ID = new Map();
   let lastHash = location.hash;
   function rebuild() {
-    ORGS = SEED_ORGS.concat(state.created).map((o) => (state.edits[o.id] ? { ...o, ...state.edits[o.id] } : o));
+    ORGS = SEED_ORGS.concat(state.created).map((o) => placeInCollege(state.edits[o.id] ? { ...o, ...state.edits[o.id] } : o));
     BY_ID = new Map(ORGS.map((o) => [o.id, o]));
     INDEX = MTDSearch.buildIndex(ORGS);
     EVENTS = SEED_EVENTS.concat(state.addedEvents).filter((e) => !state.removedEvents.includes(e.id));
@@ -383,15 +383,21 @@
 
   // ---------- Directory & search ----------
   const PAGE = 24;
-  const filters = { q: "", category: "", interests: new Set(), sort: "best", limit: PAGE };
+  const filters = { q: "", category: "", college: "", interests: new Set(), sort: "best", limit: PAGE };
   // Special category: profiles our team has checked with the organization.
   const VERIFIED = "Verified by our team";
   const inCategory = (o, c) => !c || (c === VERIFIED ? !!o.verified : o.category === c);
+  const inCollege = (o, c) => !c || (o.colleges || []).includes(c);
+  const isCollege = (c) => COLLEGES.some((x) => x.name === c);
+  // Small label on cards: a council or honor society if there is one, then the college, then the category.
+  const orgLabel = (o) => o.council || (o.colleges || [])[0] || o.category;
   const POPULAR = ["Greek life", "Club sports", "Business", "Volunteer", "Dance", "Premed", "A cappella", "Gaming"];
 
   function readFilters(params) {
     filters.q = params.get("q") || "";
     filters.category = CATEGORIES.includes(params.get("c")) || params.get("c") === VERIFIED ? params.get("c") : "";
+    // Older links used "College of Business" as a category.
+    filters.college = [params.get("college"), params.get("c")].find(isCollege) || "";
     filters.interests = new Set((params.get("i") || "").split("|").filter((i) => INTERESTS.includes(i)));
     filters.sort = params.get("sort") === "az" ? "az" : "best";
   }
@@ -399,6 +405,7 @@
     const p = new URLSearchParams();
     if (filters.q) p.set("q", filters.q);
     if (filters.category) p.set("c", filters.category);
+    if (filters.college) p.set("college", filters.college);
     if (filters.interests.size) p.set("i", [...filters.interests].join("|"));
     if (filters.sort === "az") p.set("sort", "az");
     const hash = "#/" + (p.toString() ? "?" + p.toString() : "");
@@ -410,14 +417,31 @@
     const byInterest = (x) => !filters.interests.size || x.org.interests.some((i) => filters.interests.has(i));
     const pool = r.results.filter(byInterest);
     const counts = {};
-    pool.forEach((x) => { counts[x.org.category] = (counts[x.org.category] || 0) + 1; if (x.org.verified) counts[VERIFIED] = (counts[VERIFIED] || 0) + 1; });
-    let list = pool.filter((x) => inCategory(x.org, filters.category));
+    // Each menu's numbers take the other menu's choice into account, so they match what a click will show.
+    const forCategories = pool.filter((x) => inCollege(x.org, filters.college));
+    const forColleges = pool.filter((x) => inCategory(x.org, filters.category));
+    const add = (k) => { counts[k] = (counts[k] || 0) + 1; };
+    forCategories.forEach(({ org }) => { add(org.category); if (org.verified) add(VERIFIED); });
+    forColleges.forEach(({ org }) => (org.colleges || []).forEach(add));
+    let list = forCategories.filter((x) => inCategory(x.org, filters.category));
     if (!filters.q || filters.sort === "az") {
       list = list.slice().sort((a, b) => filters.sort === "az" || filters.q
         ? a.org.name.localeCompare(b.org.name)
-        : CATEGORIES.indexOf(a.org.category) - CATEGORIES.indexOf(b.org.category) || (b.org.verified ? 1 : 0) - (a.org.verified ? 1 : 0) || a.org.name.localeCompare(b.org.name));
+        : (b.org.verified ? 1 : 0) - (a.org.verified ? 1 : 0) || a.org.name.localeCompare(b.org.name));
+      if (!filters.q && filters.sort !== "az") list = takeTurns(list);
     }
-    return { ...r, list, counts, total: pool.length };
+    return { ...r, list, counts, total: forCategories.length, totalColleges: forColleges.length };
+  }
+  // Recommended order: verified groups first, then one group from each college and category in turn,
+  // so no single college or category fills the top of the list.
+  function takeTurns(list) {
+    const turn = new Map(), seen = new Map();
+    list.forEach((x) => {
+      const group = (x.org.verified ? "v:" : "") + ((x.org.colleges || [])[0] || x.org.category);
+      turn.set(x, seen.get(group) || 0);
+      seen.set(group, turn.get(x) + 1);
+    });
+    return list.slice().sort((a, b) => (b.org.verified ? 1 : 0) - (a.org.verified ? 1 : 0) || turn.get(a) - turn.get(b));
   }
 
   function viewBrowse() {
@@ -438,9 +462,11 @@
       </section>
 
       <div class="layout">
-        <aside class="sidenav" aria-label="Categories">
-          <h2>Categories</h2>
-          <ul id="cat-list"></ul>
+        <aside class="sidenav" aria-label="Filters">
+          <h2 id="cat-h">Categories</h2>
+          <ul id="cat-list" aria-labelledby="cat-h"></ul>
+          <h2 id="col-h">Colleges</h2>
+          <ul id="college-list" aria-labelledby="col-h"></ul>
         </aside>
 
         <div>
@@ -472,19 +498,22 @@
 
   function updateResults() {
     const r = runSearch();
-    const { list, counts, total } = r;
+    const { list, counts, total, totalColleges } = r;
 
     $("#cat-list").innerHTML =
       `<li><button type="button" data-category="" class="${filters.category ? "" : "on"}" aria-pressed="${!filters.category}">All <span class="n">${total}</span></button></li>` +
       `<li class="cat-verified"><button type="button" data-category="${esc(VERIFIED)}" class="${filters.category === VERIFIED ? "on" : ""}" aria-pressed="${filters.category === VERIFIED}" ${counts[VERIFIED] ? "" : "data-empty"}><span><span class="vcheck" aria-hidden="true">✓</span> Verified <span class="sr-only">by our team</span></span> <span class="n">${counts[VERIFIED] || 0}</span></button></li>` +
       CATEGORIES.map((c) => `<li><button type="button" data-category="${esc(c)}" class="${c === filters.category ? "on" : ""}" aria-pressed="${c === filters.category}" ${counts[c] ? "" : "data-empty"}><span>${esc(c).replace("Pre-Professional", `<span class="nowrap">Pre-Professional</span>`)}</span> <span class="n">${counts[c] || 0}</span></button></li>`).join("");
+    $("#college-list").innerHTML =
+      `<li><button type="button" data-college="" class="${filters.college ? "" : "on"}" aria-pressed="${!filters.college}">All <span class="n">${totalColleges}</span></button></li>` +
+      COLLEGES.map((c) => `<li><button type="button" data-college="${esc(c.name)}" class="${c.name === filters.college ? "on" : ""}" aria-pressed="${c.name === filters.college}" ${counts[c.name] ? "" : "data-empty"}><span>${esc(c.short)}</span> <span class="n">${counts[c.name] || 0}</span></button></li>`).join("");
     $$(".chip[data-interest]").forEach((b) => { const on = filters.interests.has(b.dataset.interest); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     $("#int-count").textContent = filters.interests.size || "";
     $("#sort").value = filters.sort;
     $("#sort").options[0].textContent = filters.q ? "Best match" : "Recommended";
-    $("#clear-filters").hidden = !(filters.q || filters.category || filters.interests.size);
+    $("#clear-filters").hidden = !(filters.q || filters.category || filters.college || filters.interests.size);
 
-    const what = [filters.q && `“${esc(filters.q.trim())}”`, filters.category && esc(filters.category), filters.interests.size && [...filters.interests].map(esc).join(", ")].filter(Boolean).join(" · ");
+    const what = [filters.q && `“${esc(filters.q.trim())}”`, filters.category && esc(filters.category), filters.college && esc(filters.college), filters.interests.size && [...filters.interests].map(esc).join(", ")].filter(Boolean).join(" · ");
     $("#count").innerHTML = `<strong>${list.length}</strong> ${list.length === 1 ? "organization" : "organizations"}${what ? ` for ${what}` : ""}`;
 
     let dym = "";
@@ -492,7 +521,7 @@
     if (filters.q && !list.length) {
       dym = `<div class="empty-state"><h2>No organizations match “${esc(filters.q.trim())}”</h2>
         ${r.suggestion ? `<p>Did you mean <button type="button" class="linkbtn" data-q="${esc(r.suggestion)}">${esc(r.suggestion)}</button>?</p>` : ""}
-        <p>Try a broader word, check the spelling, or ${filters.category || filters.interests.size ? `<button type="button" class="linkbtn" id="clear-narrow">search all categories and interests</button>` : "browse a category on the left"}.</p></div>`;
+        <p>Try a broader word, check the spelling, or ${filters.category || filters.college || filters.interests.size ? `<button type="button" class="linkbtn" id="clear-narrow">search all categories, colleges and interests</button>` : "browse a category on the left"}.</p></div>`;
     } else if (!list.length) {
       dym = `<div class="empty-state"><h2>Nothing here yet</h2><p>No organizations match these filters. <button type="button" class="linkbtn" id="clear-narrow">Clear filters</button></p></div>`;
     }
@@ -505,7 +534,7 @@
     animateFrom = Infinity;
     const left = list.length - filters.limit;
     $("#more").innerHTML = left > 0 ? `<button type="button" class="btn ghost" id="show-more">Show ${Math.min(left, PAGE * 2)} more</button> <span class="meta">${left} left</span>` : "";
-    $("#gallery-wrap").innerHTML = !filters.q && !filters.category && !filters.interests.size ? `
+    $("#gallery-wrap").innerHTML = !filters.q && !filters.category && !filters.college && !filters.interests.size ? `
       <div class="section-head" data-reveal><h2>Scenes from Student Org Night</h2></div>
       <div class="gallery" data-reveal>
         ${GALLERY.map((g) => `<figure><img src="${esc(g.src)}" alt="${esc(g.caption)}" loading="lazy"><figcaption>${esc(g.caption)}</figcaption></figure>`).join("")}
@@ -523,7 +552,7 @@
           <div class="org-head">
             ${logoImg(o)}
             <div>
-              <span class="cat">${esc(o.council || o.category)}</span>
+              <span class="cat">${esc(orgLabel(o))}</span>
               <h3>${hl(o.name)}</h3>
               ${o.verified ? `<span class="verified-line">✓ Verified by our team</span>` : ""}
             </div>
@@ -550,9 +579,11 @@
     const r = MTDSearch.search(INDEX, q);
     const qn = MTDSearch.norm(q);
     const cats = [VERIFIED, ...CATEGORIES].filter((c) => MTDSearch.norm(c).includes(qn)).slice(0, 2);
+    const cols = COLLEGES.filter((c) => MTDSearch.norm(c.name).includes(qn) || c.code.toLowerCase() === qn).slice(0, 2);
     const items = [
+      ...cols.map((c) => ({ kind: "college", label: c.name, html: `<span class="sg-kind">College</span> ${esc(c.name)}` })),
       ...cats.map((c) => ({ kind: "cat", label: c, html: `<span class="sg-kind">Category</span> ${esc(c)}` })),
-      ...r.results.slice(0, 6).map((x) => ({ kind: "org", id: x.org.id, html: `${logoImg(x.org, "logo logo-xs")}<span><strong>${MTDSearch.highlight(x.org.name, x.matched, esc)}</strong><small>${esc(x.org.council || x.org.category)}</small></span>` })),
+      ...r.results.slice(0, 6).map((x) => ({ kind: "org", id: x.org.id, html: `${logoImg(x.org, "logo logo-xs")}<span><strong>${MTDSearch.highlight(x.org.name, x.matched, esc)}</strong><small>${esc(orgLabel(x.org))}</small></span>` })),
     ];
     if (!items.length) { box.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
     activeSuggest = -1;
@@ -566,6 +597,7 @@
     box.hidden = true;
     if (li.dataset.kind === "org") location.hash = `#/org/${encodeURIComponent(li.dataset.id)}`;
     else if (li.dataset.kind === "cat") { filters.q = ""; $("#search").value = ""; filters.category = li.dataset.label; filters.limit = PAGE; updateResults(); }
+    else if (li.dataset.kind === "college") { filters.q = ""; $("#search").value = ""; filters.college = li.dataset.label; filters.limit = PAGE; updateResults(); }
     else { $("#search").blur(); $("#results").scrollIntoView({ behavior: smooth(), block: "start" }); }
   }
 
@@ -594,6 +626,7 @@
         <div>
           <div class="profile-tags">
             <a class="mini" href="#/?c=${encodeURIComponent(o.category)}">${esc(o.category)}</a>
+            ${(o.colleges || []).map((c) => `<a class="mini" href="#/?college=${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}
             ${o.council ? `<span class="mini">${esc(o.council)}</span>` : ""}
             ${o.interests.map((i) => `<a class="mini" href="#/?i=${encodeURIComponent(i)}">${esc(i)}</a>`).join("")}
             ${o.verified ? `<span class="mini verified">✓ Verified by our team</span>` : ""}
@@ -680,14 +713,14 @@
       .map((x) => {
         const xw = wordsOf(x);
         const shared = mineWords.reduce((n, w) => n + (xw.has(w) ? 1 / Math.log2(1 + DF.get(w)) : 0), 0);
-        return { x, s: x.interests.filter((i) => mine.has(i)).length * 1.5 + (x.category === o.category ? 3 : 0) + shared * 2 + (x.verified ? 0.5 : 0) };
+        return { x, s: x.interests.filter((i) => mine.has(i)).length * 1.5 + (x.category === o.category ? 3 : 0) + ((x.colleges || []).some((c) => (o.colleges || []).includes(c)) ? 3 : 0) + shared * 2 + (x.verified ? 0.5 : 0) };
       })
       .filter((r) => r.s >= 3.5)
       .sort((a, b) => b.s - a.s || a.x.name.localeCompare(b.x.name))
       .slice(0, 4);
     if (!picks.length) return "";
     return `<section class="similar" data-reveal><div class="section-head"><h2>You might also like</h2></div>
-      <div class="similar-list">${picks.map(({ x }) => `<a class="similar-card" href="#/org/${esc(x.id)}">${logoImg(x)}<span><strong>${esc(x.name)}</strong><small>${esc(x.council || x.category)}</small></span></a>`).join("")}</div></section>`;
+      <div class="similar-list">${picks.map(({ x }) => `<a class="similar-card" href="#/org/${esc(x.id)}">${logoImg(x)}<span><strong>${esc(x.name)}</strong><small>${esc(orgLabel(x))}</small></span></a>`).join("")}</div></section>`;
   }
 
   // "Get in touch": the main contact, other student contacts, faculty advisor, and an office to ask when there's no email.
@@ -778,6 +811,9 @@
               <label class="ef"><span class="ef-label">Category</span>
                 <select name="category">${CATEGORIES.map((c2) => `<option ${c2 === o.category ? "selected" : ""}>${esc(c2)}</option>`).join("")}</select></label>
             </div>
+            <fieldset class="ef"><legend class="ef-label">Colleges <small>only if your group relates to certain majors</small></legend>
+              <div class="chips">${COLLEGES.map((c) => `<label class="chip check-chip"><input type="checkbox" name="colleges" value="${esc(c.name)}" ${(o.colleges || []).includes(c.name) ? "checked" : ""}> ${esc(c.short)}</label>`).join("")}</div>
+            </fieldset>
             <fieldset class="ef"><legend class="ef-label">Interests <small>pick up to 5 so students can find you</small></legend>
               <div class="chips">${INTERESTS.map((i) => `<label class="chip check-chip"><input type="checkbox" name="interests" value="${esc(i)}" ${o.interests.includes(i) ? "checked" : ""}> ${esc(i)}</label>`).join("")}</div>
             </fieldset>
@@ -1182,7 +1218,11 @@
     hartman: "College of Business, Hartman and Showker halls", forbes: "Forbes Center for the Performing Arts",
   };
   const PAGE_SPOT = { events: "quad", intramurals: "urec", favorites: "arboretum", leaders: "isat", manage: "isat", admin: "isat", about: "sunset" };
-  const CATEGORY_SPOT = { "College of Business": "hartman", "Club Sports": "urec", "Intramural Sports": "urec", "Health & Wellness": "urec", "Arts, Music & Media": "forbes" };
+  const COLLEGE_SPOT = {
+    "College of Business": "hartman", "College of Visual and Performing Arts": "forbes", "College of Integrated Science and Engineering": "isat",
+    "College of Science and Mathematics": "isat", "College of Health and Behavioral Studies": "isat", "College of Arts and Letters": "quad", "College of Education": "quad",
+  };
+  const CATEGORY_SPOT = { "Club Sports": "urec", "Intramural Sports": "urec", "Health & Wellness": "urec", "Arts, Music & Media": "forbes" };
 
   function render() {
     const { route, id, params } = parseHash();
@@ -1227,7 +1267,7 @@
     // Lets the stylesheet give each kind of page its own banner.
     document.body.dataset.page = route === "" ? "home" : route === "org" ? (editing ? "edit" : $(".profile-top") ? "org" : "other") : "other";
     $("#page-sub").innerHTML = route === "" ? `<span>${ORGS.length} clubs, teams and chapters.</span> <span>Search for what you love and meet the people who love it too.</span>` : "";
-    const spot = (route === "org" ? CATEGORY_SPOT[orgById(id)?.category] : PAGE_SPOT[route]) || "wilson";
+    const spot = (route === "org" ? COLLEGE_SPOT[(orgById(id)?.colleges || [])[0]] || CATEGORY_SPOT[orgById(id)?.category] : PAGE_SPOT[route]) || "wilson";
     document.body.dataset.spot = spot;
     $("#page-spot").textContent = `${SPOTS[spot]}. Photo: JMU`;
     document.title = route === "" ? "Meet the Dukes" : `${chrome.title} | Meet the Dukes`;
@@ -1355,10 +1395,11 @@
       filters.limit = PAGE; animateFrom = 0; updateResults(); return;
     }
     if ("category" in t.dataset) { filters.category = t.dataset.category; filters.limit = PAGE; animateFrom = 0; updateResults(); if (innerWidth < 780) $("#count").scrollIntoView({ block: "start" }); return; }
+    if ("college" in t.dataset) { filters.college = t.dataset.college; filters.limit = PAGE; animateFrom = 0; updateResults(); if (innerWidth < 780) $("#count").scrollIntoView({ block: "start" }); return; }
     if (t.id === "show-more") { animateFrom = filters.limit; filters.limit += PAGE * 2; updateResults(); return; }
     if (t.id === "clear-filters" || t.id === "clear-narrow") {
       if (t.id === "clear-filters") { filters.q = ""; const s = $("#search"); if (s) s.value = ""; }
-      filters.category = ""; filters.interests.clear(); filters.limit = PAGE; animateFrom = 0; updateResults(); return;
+      filters.category = ""; filters.college = ""; filters.interests.clear(); filters.limit = PAGE; animateFrom = 0; updateResults(); return;
     }
     if ("etype" in t.dataset) { evFilter.type = t.dataset.etype; render(); return; }
     if (t.hasAttribute("data-copy-link")) {
@@ -1634,7 +1675,7 @@
       state.edits[id] = {
         ...(state.edits[id] || {}),
         ...mediaFlags,
-        name, category: fd.get("category"), interests: fd.getAll("interests"), logo: editing.logo,
+        name, category: fd.get("category"), colleges: fd.getAll("colleges"), interests: fd.getAll("interests"), logo: editing.logo,
         about: val("about"), mission: val("mission"), dayToDay: val("dayToDay"), requirements: val("requirements"),
         timeCommitment: val("timeCommitment"), dues: val("dues"), videoUrl: video, recruitmentInfo: val("recruitmentInfo"),
         social: social ? { url: social, label: val("socialLabel") } : undefined,

@@ -93,7 +93,7 @@ const MTDSearch = (() => {
   };
 
   const FIELDS = [
-    ["name", 10], ["alias", 10], ["category", 5], ["interests", 4], ["about", 2.5], ["mission", 2], ["dayToDay", 1.2], ["other", 1],
+    ["name", 10], ["alias", 10], ["category", 5], ["college", 4], ["interests", 4], ["about", 2.5], ["mission", 2], ["dayToDay", 1.2], ["other", 1],
   ];
 
   function buildIndex(orgs) {
@@ -103,6 +103,7 @@ const MTDSearch = (() => {
         name: tokens(o.name),
         alias: [...acronyms(o.name), ...(ALIASES[o.id] || []).flatMap(tokens), ...(ALIASES[o.id] || []).map((a) => norm(a).replace(/ /g, ""))],
         category: tokens([o.category, o.council].join(" ")),
+        college: tokens((o.colleges || []).map((c) => c + " " + ((COLLEGES.find((x) => x.name === c) || {}).code || "")).join(" ")),
         interests: tokens((o.interests || []).join(" ")),
         about: tokens(o.about),
         mission: tokens(o.mission),

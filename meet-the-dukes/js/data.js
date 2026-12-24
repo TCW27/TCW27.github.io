@@ -9,7 +9,6 @@
 // Leave a field as "" if it is not known yet; the site shows "Not listed yet".
 
 const CATEGORIES = [
-  "College of Business",
   "Greek Life",
   "Club Sports",
   "Intramural Sports",

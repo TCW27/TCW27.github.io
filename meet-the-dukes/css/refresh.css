@@ -325,3 +325,10 @@ main > .event-list .event { border: 0; border-bottom: 1px solid var(--line); pad
 p, li, dd, figcaption { text-wrap: pretty; }
 .intro, .signin-card .meta, .how p { text-wrap: balance; }
 .related a, .fav, .linkbtn { white-space: nowrap; }
+
+/* ---------- Two filter menus: Categories and Colleges ---------- */
+.sidenav ul + h2 { margin-top: 32px; }
+@media (max-width: 780px) {
+  .sidenav h2 { position: static; width: auto; height: auto; clip-path: none; overflow: visible; padding: 0 0 6px; font-size: 1.05rem; }
+  .sidenav ul + h2 { margin-top: 12px; }
+}
