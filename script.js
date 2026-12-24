@@ -107,9 +107,6 @@
       btn.type = "button";
       btn.setAttribute("aria-haspopup", "dialog");
       btn.appendChild(el("span", "vh", " on " + item.title));
-      const arrow = el("span", "arr", "\u2192");
-      arrow.setAttribute("aria-hidden", "true");
-      btn.appendChild(arrow);
       btn.addEventListener("click", () => openDetails(btn, () => projectCard(item)));
       const foot = el("div", "card-foot");
       foot.appendChild(btn);

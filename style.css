@@ -93,7 +93,6 @@ article.tile { cursor: pointer; }
   cursor: pointer;
   transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
-.more .arr { display: inline-block; margin-left: 0.4em; }
 article.tile:hover .more { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 
 /* Two-tone line icons: the outline in the text color over a faint fill of the same color */
